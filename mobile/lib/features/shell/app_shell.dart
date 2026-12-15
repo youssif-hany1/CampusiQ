@@ -14,9 +14,10 @@ import '../rooms/rooms_page.dart';
 import '../sensors/sensors_page.dart';
 import 'app_drawer.dart';
 
-/// App shell: bottom navigation (Home, Rooms, Sensors, Devices,
-/// Energy), emerald settings drawer (hamburger in the header),
-/// and the profile/logout sheet from the header avatar.
+/// App shell: swipeable pages + bottom navigation (Home, Rooms,
+/// Sensors, Devices, Energy) kept in sync, emerald settings
+/// drawer (hamburger in the header), and the profile/logout
+/// sheet from the header avatar.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -26,6 +27,32 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _index = 0;
+  final _pageController = PageController();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  /// Jump/animate the PageView to [tab]. Used by the bottom bar,
+  /// the drawer and in-page shortcuts; swiping updates [_index]
+  /// through PageView.onPageChanged, so all three stay in sync.
+  void _goTo(int tab) {
+    if (!_pageController.hasClients) {
+      setState(() => _index = tab);
+      return;
+    }
+    if (context.read<SettingsCubit>().state.reduceMotion) {
+      _pageController.jumpToPage(tab);
+    } else {
+      _pageController.animateToPage(
+        tab,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   void _openAlerts() => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const AlertsPage()),
@@ -100,10 +127,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(
-        onNavigate: (tab) => setState(() => _index = tab),
-        onBell: _openAlerts,
-      ),
+      HomePage(onNavigate: _goTo, onBell: _openAlerts),
       RoomsPage(onBell: _openAlerts),
       SensorsPage(onBell: _openAlerts),
       DevicesPage(onBell: _openAlerts),
@@ -131,11 +155,25 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         drawer: AppDrawer(
           selectedIndex: _index,
-          onNavigate: (tab) => setState(() => _index = tab),
+          onNavigate: _goTo,
         ),
+        // Left-edge drag still opens the drawer; swipes starting
+        // elsewhere on the page move between tabs.
+        drawerEdgeDragWidth: 28,
         body: Stack(
           children: [
-            IndexedStack(index: _index, children: pages),
+            // Swipe left/right to move between tabs. Inner
+            // horizontal scrollers and sliders win the gesture
+            // arena where they exist; vertical page scrolling is
+            // unaffected. Pages are kept alive so scroll
+            // positions and state survive tab switches.
+            PageView(
+              controller: _pageController,
+              onPageChanged: (i) => setState(() => _index = i),
+              children: [
+                for (final page in pages) _KeepAlivePage(child: page),
+              ],
+            ),
             // Profile avatar, top-right over the navy header.
             Positioned(
               top: MediaQuery.of(context).padding.top + 10,
@@ -158,7 +196,7 @@ class _AppShellState extends State<AppShell> {
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: _goTo,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.grid_view_rounded),
@@ -184,5 +222,28 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
     );
+  }
+}
+
+/// Keeps a tab page (scroll position, local state) alive while
+/// it is off-screen in the PageView.
+class _KeepAlivePage extends StatefulWidget {
+  const _KeepAlivePage({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

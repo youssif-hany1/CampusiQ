@@ -78,3 +78,17 @@ verification results, honest gaps.
   persistence). Name grep clean.
 - APK still not built here (Gradle blocked in sandbox, as
   before); GitHub Actions / laptop build unchanged.
+
+## Swipe tab navigation (15 Dec 2026, evening)
+- User: swiping right/left did not move between tabs. Shell
+  IndexedStack replaced with PageView + PageController in
+  app_shell.dart; bottom bar, drawer and in-page shortcuts
+  animate to the page (jump when Reduce motion is on), swiping
+  updates the selected tab via onPageChanged. Pages wrapped in
+  AutomaticKeepAlive so scroll/state survive switches. Inner
+  horizontal scrollers/sliders keep gesture priority; drawer
+  edge-drag width 28.
+- New widget test test/swipe_navigation_test.dart (fling left
+  Home->Rooms, fling right back, tap Energy). Full suite 15/15
+  passed; analyze info-only (future-SDK material deprecations).
+  Name grep clean. APK rebuilds on GitHub Actions after push.
