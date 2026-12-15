@@ -6,6 +6,6 @@
 body{overscroll-behavior-y:none}
 
 /* lock page scroll while sidebar menu is open */
-body:has(.sidebar.open){overflow:hidden;position:fixed;width:100%}
+html:has(.sidebar.open),body:has(.sidebar.open){overflow:hidden}
 .sidebar-scrim{touch-action:none}
 .sidebar{touch-action:pan-y}
