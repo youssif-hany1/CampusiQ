@@ -6,34 +6,43 @@
     <title>CampusIQ — Smart College Building System</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a8a5f'/%3E%3Cpath d='M18 50V20a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v30M40 28h6v22M12 50h40' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
     <script type="module" crossorigin src="./assets/index-C2vowuVp.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bqixq2oE-v4.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Bqixq2oE-v5.css">
   </head>
   <body>
     <div id="root"></div>
-  <style>
-html.menu-open,html.menu-open body{overflow:hidden!important;height:100%!important}
-</style>
 <script>
 (function(){
-  function sync(){
-    var open=!!document.querySelector('.sidebar.open');
-    document.documentElement.classList.toggle('menu-open',open);
+  var tabs=[['#/','Home'],['#/rooms','Rooms'],['#/sensors','Sensors'],['#/devices','Devices'],['#/energy','Energy']];
+  function ensureTabs(){
+    var topbar=document.querySelector('.topbar');
+    if(!topbar||document.querySelector('.header-tabs'))return;
+    var bar=document.createElement('nav');bar.className='header-tabs';
+    tabs.forEach(function(t){var a=document.createElement('a');a.href=t[0];a.textContent=t[1];bar.appendChild(a);});
+    topbar.after(bar);mark();
   }
-  new MutationObserver(sync).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['class']});
-  setInterval(sync,250); sync();
+  function mark(){
+    var h=location.hash||'#/';
+    document.querySelectorAll('.header-tabs a').forEach(function(a){
+      a.classList.toggle('active',a.getAttribute('href')===h);
+    });
+    var active=document.querySelector('.header-tabs a.active');
+    if(active)active.scrollIntoView({inline:'center',block:'nearest'});
+  }
+  new MutationObserver(ensureTabs).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('hashchange',mark);
   var startY=0;
   document.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;},{passive:true});
   document.addEventListener('touchmove',function(e){
     var sidebar=document.querySelector('.sidebar.open');
-    if(!sidebar) return;
-    if(!sidebar.contains(e.target)){ e.preventDefault(); return; }
+    if(!sidebar)return;
+    if(!sidebar.contains(e.target)){e.preventDefault();return;}
     var dy=e.touches[0].clientY-startY;
-    if(sidebar.scrollHeight<=sidebar.clientHeight+1){ e.preventDefault(); return; }
+    if(sidebar.scrollHeight<=sidebar.clientHeight+1){e.preventDefault();return;}
     var atTop=sidebar.scrollTop<=0;
     var atBottom=sidebar.scrollTop+sidebar.clientHeight>=sidebar.scrollHeight-1;
-    if((atTop&&dy>0)||(atBottom&&dy<0)) e.preventDefault();
+    if((atTop&&dy>0)||(atBottom&&dy<0))e.preventDefault();
   },{passive:false});
 })();
 </script>
-</body>
+  </body>
 </html>
