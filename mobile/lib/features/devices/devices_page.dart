@@ -83,8 +83,7 @@ class _DevicesPageState extends State<DevicesPage> {
                       child: StatCard(
                         label: 'Running now',
                         value: '${state.lightsOn + state.acOn}',
-                        caption:
-                            '${state.lightsOn} lights · ${state.acOn} AC',
+                        caption: '${state.lightsOn} lights · ${state.acOn} AC',
                         icon: Icons.power_settings_new_rounded,
                       ),
                     ),
@@ -99,12 +98,15 @@ class _DevicesPageState extends State<DevicesPage> {
                   children: [
                     _actionButton(Icons.lightbulb_outline_rounded,
                         'All lights off', 'lightsOff', 'All lights off'),
-                    _actionButton(Icons.ac_unit_rounded,
-                        'AC off in empty rooms', 'acOffEmpty', 'Empty-room AC off'),
-                    _actionButton(Icons.eco_outlined, 'Eco mode', 'eco',
-                        'Eco mode'),
-                    _actionButton(Icons.auto_mode_rounded, 'Auto mode',
-                        'auto', 'Auto mode'),
+                    _actionButton(
+                        Icons.ac_unit_rounded,
+                        'AC off in empty rooms',
+                        'acOffEmpty',
+                        'Empty-room AC off'),
+                    _actionButton(
+                        Icons.eco_outlined, 'Eco mode', 'eco', 'Eco mode'),
+                    _actionButton(Icons.auto_mode_rounded, 'Auto mode', 'auto',
+                        'Auto mode'),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -127,8 +129,7 @@ class _DevicesPageState extends State<DevicesPage> {
                     trailing: const Icon(Icons.chevron_right_rounded,
                         color: AppColors.muted),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const SchedulesPage()),
+                      MaterialPageRoute(builder: (_) => const SchedulesPage()),
                     ),
                   ),
                 ),
@@ -139,7 +140,14 @@ class _DevicesPageState extends State<DevicesPage> {
                 ),
                 const SizedBox(height: 14),
                 FilterChips(
-                  options: const ['All', 'Lighting', 'AC', 'On', 'Off', 'Offline'],
+                  options: const [
+                    'All',
+                    'Lighting',
+                    'AC',
+                    'On',
+                    'Off',
+                    'Offline'
+                  ],
                   selected: _filter,
                   onSelected: (v) => setState(() => _filter = v),
                 ),

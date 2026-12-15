@@ -59,3 +59,22 @@ verification results, honest gaps.
   laptop: `flutter pub get && flutter build apk --debug`.
 - android/gradle.properties heap lowered to -Xmx2G (template
   default 8G is heavy for a student laptop).
+
+### Emerald settings drawer (2026-12-15, user request)
+- Hamburger button in the header opens an emerald side drawer
+  (matched to the web sidebar) with navigation, settings, and
+  building/alerts/schedules/help/about/sign-out entries.
+- New `AppSettings` model + `SettingsCubit`: data mode
+  (demo/live/api), broker URL/username/password, API base URL,
+  refresh interval (1/2/5s), alert notifications, compact
+  density, reduce motion — persisted in Hive, applied at
+  runtime. `BuildingCubit.applySettings` restarts the data
+  source on change; defaults still come from `lib/config.dart`.
+- Header building bar now opens the building selector sheet.
+- Verification: `flutter pub get` OK; `flutter analyze` no
+  errors/warnings (info-level material deprecation notices on
+  this future SDK only); `flutter test` 14/14 passed (10 seed/
+  simulation/validator tests + 4 new settings tests incl. Hive
+  persistence). Name grep clean.
+- APK still not built here (Gradle blocked in sandbox, as
+  before); GitHub Actions / laptop build unchanged.

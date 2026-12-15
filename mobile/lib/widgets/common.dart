@@ -24,8 +24,8 @@ class CampusHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unread = context.select<BuildingCubit, int>(
-        (c) => c.state.unreadAlerts);
+    final unread =
+        context.select<BuildingCubit, int>((c) => c.state.unreadAlerts);
     return Container(
       color: AppColors.navy,
       child: SafeArea(
@@ -37,6 +37,18 @@ class CampusHeader extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Row(
                 children: [
+                  // Hamburger: opens the emerald settings drawer.
+                  IconButton(
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                    tooltip: 'Menu',
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.navySoft,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: const Icon(Icons.menu_rounded, color: Colors.white),
+                  ),
+                  const SizedBox(width: 10),
                   Container(
                     width: 38,
                     height: 38,
@@ -88,28 +100,32 @@ class CampusHeader extends StatelessWidget {
                   style: const TextStyle(
                       color: Color(0xFFB9CBD8), fontSize: 13.5)),
             ),
-            Container(
-              width: double.infinity,
-              color: AppColors.navySoft,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-              child: const Row(
-                children: [
-                  Icon(Icons.business_rounded,
-                      color: Color(0xFF7FD6B4), size: 18),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${AppConfig.buildingName} · ${AppConfig.university}',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500),
-                      overflow: TextOverflow.ellipsis,
+            InkWell(
+              onTap: () => showBuildingSheet(context),
+              child: Container(
+                width: double.infinity,
+                color: AppColors.navySoft,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+                child: const Row(
+                  children: [
+                    Icon(Icons.business_rounded,
+                        color: Color(0xFF7FD6B4), size: 18),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${AppConfig.buildingName} · ${AppConfig.university}',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white70),
-                ],
+                    Icon(Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white70),
+                  ],
+                ),
               ),
             ),
           ],
@@ -238,8 +254,7 @@ class StatCard extends StatelessWidget {
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 3),
             Text(caption,
-                style:
-                    const TextStyle(color: AppColors.muted, fontSize: 12)),
+                style: const TextStyle(color: AppColors.muted, fontSize: 12)),
           ],
         ),
       ),
@@ -277,7 +292,11 @@ class SectionTitle extends StatelessWidget {
 
 /// Small status pill (Occupied / Available / Offline / LIVE...).
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, required this.color, required this.background});
+  const StatusPill(
+      {super.key,
+      required this.label,
+      required this.color,
+      required this.background});
   final String label;
   final Color color;
   final Color background;
@@ -304,8 +323,8 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration:
-          BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+          color: background, borderRadius: BorderRadius.circular(999)),
       child: Text(label,
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.w700)),
@@ -403,6 +422,59 @@ void showCommandResult(BuildContext context, bool ok, String what) {
           : '$what not confirmed — device did not respond'),
       backgroundColor: ok ? AppColors.emeraldDark : AppColors.red,
       behavior: SnackBarBehavior.floating,
+    ),
+  );
+}
+
+/// Building selector sheet (header bar + drawer entry).
+/// One real building today; the rest are shown as coming soon
+/// so the UI matches the 48-room campus story honestly.
+void showBuildingSheet(BuildContext context) {
+  const buildings = [
+    (AppConfig.buildingName, '48 rooms · 144 sensors', true),
+    ('Engineering Building', 'Coming soon', false),
+    ('Science Building', 'Coming soon', false),
+    ('Library & Administration', 'Coming soon', false),
+  ];
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Select building',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text('${AppConfig.university} · Team ${AppConfig.teamName}',
+              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          const SizedBox(height: 14),
+          for (final (name, subtitle, selected) in buildings)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              enabled: selected,
+              leading: Icon(Icons.business_rounded,
+                  color: selected ? AppColors.emeraldDark : AppColors.muted),
+              title: Text(name,
+                  style: TextStyle(
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500)),
+              subtitle: Text(subtitle),
+              trailing: selected
+                  ? const StatusPill(
+                      label: 'Selected',
+                      color: AppColors.emeraldDark,
+                      background: AppColors.mint)
+                  : null,
+              onTap: selected ? () => Navigator.pop(sheetContext) : null,
+            ),
+        ],
+      ),
     ),
   );
 }

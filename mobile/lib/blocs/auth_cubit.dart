@@ -73,10 +73,16 @@ class AuthState extends Equatable {
 /// demo/live: any valid-format credentials sign in.
 /// api: POST /auth/login via Dio, JWT stored in Hive.
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit(this._storage, this._api) : super(const AuthState());
+  AuthCubit(this._storage, this._api, {DataMode Function()? modeProvider})
+      : _modeProvider = modeProvider ?? (() => AppConfig.mode),
+        super(const AuthState());
 
   final StorageService _storage;
   final ApiService _api;
+
+  /// Current data mode from Settings, so switching to api mode in
+  /// the drawer also switches login to the real backend.
+  final DataMode Function() _modeProvider;
 
   void restoreSession() {
     if (_storage.isSignedIn) {
@@ -96,7 +102,7 @@ class AuthCubit extends Cubit<AuthState> {
       String? token;
       var name = 'Administrator';
       var role = 'System Administrator';
-      if (AppConfig.mode == DataMode.api) {
+      if (_modeProvider() == DataMode.api) {
         final result = await _api.login(email.trim(), password);
         token = result.token;
         name = result.name;
@@ -119,7 +125,7 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (_) {
       emit(state.copyWith(
         status: AuthStatus.error,
-        errorMessage: AppConfig.mode == DataMode.api
+        errorMessage: _modeProvider() == DataMode.api
             ? 'Could not reach the server. Check the backend and try again.'
             : 'Sign-in failed. Please try again.',
       ));

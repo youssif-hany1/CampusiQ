@@ -427,9 +427,8 @@ class AlertItem {
         title: j['title']?.toString() ?? '',
         detail: j['detail']?.toString() ?? '',
         roomCode: j['roomCode'] as String?,
-        ts: DateTime.fromMillisecondsSinceEpoch(
-            (j['ts'] as num?)?.toInt() ??
-                DateTime.now().millisecondsSinceEpoch),
+        ts: DateTime.fromMillisecondsSinceEpoch((j['ts'] as num?)?.toInt() ??
+            DateTime.now().millisecondsSinceEpoch),
         read: j['read'] == true,
       );
 }

@@ -19,10 +19,17 @@ class AppColors {
   static const amber = Color(0xFFF5A623);
   static const amberSoft = Color(0xFFFFF3E0);
   static const red = Color(0xFFD64545);
+  // Emerald side drawer, matched to the web sidebar.
+  static const sidebarDeep = Color(0xFF0E3527);
+  static const sidebar = Color(0xFF14532D);
+  static const sidebarSoft = Color(0xFF1B6B45); // selected / chips
+  static const sidebarText = Color(0xFFD7EFE2);
+  static const sidebarMuted = Color(0xFF9CC8B2);
   static const redSoft = Color(0xFFFDECEC);
 }
 
-ThemeData buildAppTheme() {
+/// [compact] comes from Settings: tighter density everywhere.
+ThemeData buildAppTheme({bool compact = false}) {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.emerald,
     primary: AppColors.emerald,
@@ -32,6 +39,10 @@ ThemeData buildAppTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
+    visualDensity: compact
+        ? const VisualDensity(horizontal: -2, vertical: -2)
+        : VisualDensity.standard,
+    listTileTheme: ListTileThemeData(dense: compact),
     fontFamily: 'Roboto',
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.navy,

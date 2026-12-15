@@ -39,8 +39,18 @@ class _HomePageState extends State<HomePage> {
     final now = DateTime.now();
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     final dateLabel =
         '${weekdays[now.weekday - 1]}, ${now.day} ${months[now.month - 1]} ${now.year} · Facilities overview';
@@ -74,8 +84,7 @@ class _HomePageState extends State<HomePage> {
                     Expanded(
                       child: StatCard(
                         label: 'Occupied Rooms',
-                        value:
-                            '${state.occupiedRooms}/${state.rooms.length}',
+                        value: '${state.occupiedRooms}/${state.rooms.length}',
                         caption:
                             '${(state.occupiedRooms / state.rooms.length * 100).round()}% currently in use',
                         icon: Icons.people_outline_rounded,
@@ -148,9 +157,7 @@ class _HomePageState extends State<HomePage> {
                 Card(
                   child: Column(
                     children: [
-                      for (var i = 0;
-                          i < state.alerts.take(3).length;
-                          i++) ...[
+                      for (var i = 0; i < state.alerts.take(3).length; i++) ...[
                         if (i > 0) const Divider(height: 1, indent: 68),
                         _alertRow(state.alerts[i]),
                       ],
@@ -277,8 +284,8 @@ class _HomePageState extends State<HomePage> {
                     style: const TextStyle(
                         color: AppColors.ink, fontWeight: FontWeight.w700)),
                 Text(caption,
-                    style: const TextStyle(
-                        color: AppColors.muted, fontSize: 12)),
+                    style:
+                        const TextStyle(color: AppColors.muted, fontSize: 12)),
               ],
             ),
           ),
@@ -320,8 +327,7 @@ class _HomePageState extends State<HomePage> {
               fontSize: 14.5)),
       subtitle: Text(alert.detail,
           style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
-      trailing: const Icon(Icons.chevron_right_rounded,
-          color: AppColors.muted),
+      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
       onTap: widget.onBell,
     );
   }

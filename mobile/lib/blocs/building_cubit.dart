@@ -9,6 +9,7 @@ import '../data/mqtt_service.dart';
 import '../data/seed.dart';
 import '../data/simulation.dart';
 import '../data/storage_service.dart';
+import '../models/app_settings.dart';
 import '../models/models.dart';
 
 /// Immutable building snapshot rendered by every screen.
@@ -101,8 +102,16 @@ class BuildingState extends Equatable {
 
   @override
   List<Object?> get props => [
-        rooms, sensors, devices, energy, alerts, schedules,
-        pendingDeviceIds, connectionLabel, banner, lastSync,
+        rooms,
+        sensors,
+        devices,
+        energy,
+        alerts,
+        schedules,
+        pendingDeviceIds,
+        connectionLabel,
+        banner,
+        lastSync,
       ];
 }
 
@@ -112,12 +121,18 @@ class BuildingState extends Equatable {
 ///  api : Dio polling of the REST contract every 2 s.
 /// Screens only read [BuildingState]; all logic lives here.
 class BuildingCubit extends Cubit<BuildingState> {
-  BuildingCubit(this._storage, this._api, this._mqtt)
-      : super(_initialState(_storage));
+  BuildingCubit(this._storage, this._api, this._mqtt, this._settings)
+      : super(_initialState(_storage, _settings));
 
   final StorageService _storage;
   final ApiService _api;
   final MqttService _mqtt;
+
+  /// Active settings from the side drawer. [applySettings] swaps
+  /// them at runtime (mode, broker, API URL, refresh interval)
+  /// without restarting the app.
+  AppSettings _settings;
+  AppSettings get settings => _settings;
   final Simulation _simulation = Simulation();
 
   Timer? _timer;
@@ -127,7 +142,8 @@ class BuildingCubit extends Cubit<BuildingState> {
   int _cmdSeq = 0;
   int _tickCount = 0;
 
-  static BuildingState _initialState(StorageService storage) {
+  static BuildingState _initialState(
+      StorageService storage, AppSettings settings) {
     final building = Seed.buildBuilding();
     return BuildingState(
       rooms: building.rooms,
@@ -136,7 +152,7 @@ class BuildingCubit extends Cubit<BuildingState> {
       energy: Seed.buildEnergy(),
       alerts: Seed.buildAlerts(),
       schedules: storage.loadSchedules() ?? Seed.buildSchedules(),
-      connectionLabel: switch (AppConfig.mode) {
+      connectionLabel: switch (settings.mode) {
         DataMode.demo => 'Demo mode · simulated data',
         DataMode.live => 'Live mode · connecting to broker…',
         DataMode.api => 'API mode · connecting to backend…',
@@ -145,21 +161,46 @@ class BuildingCubit extends Cubit<BuildingState> {
     );
   }
 
-  Future<void> start() async {
-    switch (AppConfig.mode) {
+  Future<void> start() => applySettings(_settings);
+
+  /// (Re)configure the data source from [settings]: stops the old
+  /// timer / MQTT connection, then starts the selected mode.
+  /// Called on launch and whenever the drawer settings change.
+  Future<void> applySettings(AppSettings settings) async {
+    _settings = settings;
+    _timer?.cancel();
+    await _mqttSub?.cancel();
+    _mqttSub = null;
+    _mqtt.disconnect();
+    _api.setBaseUrl(settings.apiBaseUrl);
+
+    switch (settings.mode) {
       case DataMode.demo:
+        emit(state.copyWith(
+          connectionLabel: 'Demo mode · simulated data',
+          clearBanner: true,
+        ));
         _startSimulationTimer();
       case DataMode.live:
         _startSimulationTimer();
-        if (!AppConfig.brokerConfigured) {
+        if (!settings.brokerConfigured) {
           emit(state.copyWith(
             connectionLabel: 'Live mode · broker not configured',
             banner:
-                'Live mode: paste your HiveMQ broker URL and credentials in lib/config.dart to connect the prototype. Showing simulated data meanwhile.',
+                'Live mode: enter your HiveMQ broker URL and credentials in the side menu settings to connect the prototype. Showing simulated data meanwhile.',
           ));
         } else {
+          emit(state.copyWith(
+            connectionLabel: 'Live mode · connecting to broker…',
+            clearBanner: true,
+          ));
           _mqttSub = _mqtt.events.listen(_onMqttEvent);
-          final ok = await _mqtt.connect();
+          final ok = await _mqtt.connect(
+            brokerUrl: settings.brokerUrl,
+            username: settings.brokerUsername,
+            password: settings.brokerPassword,
+          );
+          if (isClosed) return;
           emit(state.copyWith(
             connectionLabel:
                 ok ? 'Live · broker connected' : 'Live · broker unreachable',
@@ -170,14 +211,18 @@ class BuildingCubit extends Cubit<BuildingState> {
           ));
         }
       case DataMode.api:
+        emit(state.copyWith(
+          connectionLabel: 'API mode · connecting to backend…',
+          clearBanner: true,
+        ));
         await _pollApi();
-        _timer = Timer.periodic(AppConfig.pollInterval, (_) => _pollApi());
+        _timer = Timer.periodic(settings.refreshInterval, (_) => _pollApi());
     }
   }
 
   void _startSimulationTimer() {
     _timer?.cancel();
-    _timer = Timer.periodic(AppConfig.pollInterval, (_) => _tick());
+    _timer = Timer.periodic(_settings.refreshInterval, (_) => _tick());
   }
 
   void _tick() {
@@ -188,7 +233,8 @@ class BuildingCubit extends Cubit<BuildingState> {
       rooms: rooms,
       energy: state.energy.copyWith(
         liveDemandKw: demand,
-        todayKwh: state.energy.todayKwh + demand * 2 / 3600,
+        todayKwh:
+            state.energy.todayKwh + demand * _settings.refreshSeconds / 3600,
       ),
       lastSync: DateTime.now(),
     ));
@@ -220,13 +266,13 @@ class BuildingCubit extends Cubit<BuildingState> {
       emit(state.copyWith(
         connectionLabel: 'API · backend unreachable',
         banner:
-            'API mode: backend unreachable at ${AppConfig.apiBaseUrl}. Showing last known data.',
+            'API mode: backend unreachable at ${_settings.apiBaseUrl}. Showing last known data.',
       ));
     }
   }
 
   Future<void> refresh() async {
-    if (AppConfig.mode == DataMode.api) {
+    if (_settings.mode == DataMode.api) {
       await _pollApi();
     } else {
       _tick();
@@ -251,8 +297,8 @@ class BuildingCubit extends Cubit<BuildingState> {
         waiter?.complete(event.payload['ok'] == true);
         final confirmed = event.payload['state'];
         if (confirmed is Map) {
-          _applyTelemetry(event.deviceId, roomCode,
-              Map<String, dynamic>.from(confirmed));
+          _applyTelemetry(
+              event.deviceId, roomCode, Map<String, dynamic>.from(confirmed));
         }
     }
   }
@@ -281,9 +327,8 @@ class BuildingCubit extends Cubit<BuildingState> {
         else
           r,
     ];
-    final light = p['light'] is Map
-        ? Map<String, dynamic>.from(p['light'] as Map)
-        : null;
+    final light =
+        p['light'] is Map ? Map<String, dynamic>.from(p['light'] as Map) : null;
     final ac =
         p['ac'] is Map ? Map<String, dynamic>.from(p['ac'] as Map) : null;
     final devices = [
@@ -388,8 +433,8 @@ class BuildingCubit extends Cubit<BuildingState> {
   }) async {
     if (!device.online) return false;
     final room = state.roomByCode(device.roomCode);
-    emit(state.copyWith(
-        pendingDeviceIds: {...state.pendingDeviceIds, device.id}));
+    emit(state
+        .copyWith(pendingDeviceIds: {...state.pendingDeviceIds, device.id}));
 
     var confirmed = false;
     try {
@@ -403,11 +448,11 @@ class BuildingCubit extends Cubit<BuildingState> {
         'mode': (mode ?? DeviceMode.manual).name,
       };
 
-      if (AppConfig.mode == DataMode.api) {
+      if (_settings.mode == DataMode.api) {
         confirmed = await _api
             .sendCommand(device.roomId, command)
             .timeout(AppConfig.commandTimeout, onTimeout: () => false);
-      } else if (AppConfig.mode == DataMode.live &&
+      } else if (_settings.mode == DataMode.live &&
           room != null &&
           room.isLive &&
           room.deviceId != null) {
@@ -464,8 +509,9 @@ class BuildingCubit extends Cubit<BuildingState> {
     final targets = state.devices.where((d) => d.online).where((d) {
       return switch (action) {
         'lightsOff' => d.isLight && d.on,
-        'acOffEmpty' =>
-          !d.isLight && d.on && !(state.roomByCode(d.roomCode)?.isOccupied ?? false),
+        'acOffEmpty' => !d.isLight &&
+            d.on &&
+            !(state.roomByCode(d.roomCode)?.isOccupied ?? false),
         _ => true, // eco / auto touch everything online
       };
     }).toList();
@@ -499,7 +545,7 @@ class BuildingCubit extends Cubit<BuildingState> {
     emit(state.copyWith(alerts: [
       for (final a in state.alerts) a.id == id ? a.copyWith(read: true) : a,
     ]));
-    if (AppConfig.mode == DataMode.api) {
+    if (_settings.mode == DataMode.api) {
       _api.markAlertRead(id).catchError((_) {});
     }
   }
@@ -519,7 +565,7 @@ class BuildingCubit extends Cubit<BuildingState> {
         : [...state.schedules, item];
     emit(state.copyWith(schedules: items));
     await _storage.saveSchedules(items);
-    if (AppConfig.mode == DataMode.api) {
+    if (_settings.mode == DataMode.api) {
       try {
         exists
             ? await _api.updateSchedule(item)
@@ -532,7 +578,7 @@ class BuildingCubit extends Cubit<BuildingState> {
     final items = state.schedules.where((s) => s.id != id).toList();
     emit(state.copyWith(schedules: items));
     await _storage.saveSchedules(items);
-    if (AppConfig.mode == DataMode.api) {
+    if (_settings.mode == DataMode.api) {
       try {
         await _api.deleteSchedule(id);
       } catch (_) {}

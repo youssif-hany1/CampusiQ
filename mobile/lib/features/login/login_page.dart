@@ -158,8 +158,7 @@ class _LoginPageState extends State<LoginPage> {
                       BlocBuilder<AuthCubit, AuthState>(
                         buildWhen: (a, b) => a.status != b.status,
                         builder: (context, state) {
-                          final busy =
-                              state.status == AuthStatus.signingIn;
+                          final busy = state.status == AuthStatus.signingIn;
                           return FilledButton(
                             onPressed: busy ? null : _submit,
                             child: busy
@@ -167,8 +166,7 @@ class _LoginPageState extends State<LoginPage> {
                                     width: 22,
                                     height: 22,
                                     child: CircularProgressIndicator(
-                                        strokeWidth: 2.4,
-                                        color: Colors.white),
+                                        strokeWidth: 2.4, color: Colors.white),
                                   )
                                 : const Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -236,8 +234,8 @@ class _LoginPageState extends State<LoginPage> {
                       const Center(
                         child: Text(
                           '${AppConfig.university} · Team ${AppConfig.teamName}',
-                          style: TextStyle(
-                              color: AppColors.muted, fontSize: 12),
+                          style:
+                              TextStyle(color: AppColors.muted, fontSize: 12),
                         ),
                       ),
                     ],
@@ -298,8 +296,8 @@ class _LoginPageState extends State<LoginPage> {
                   Container(width: 18, height: 2, color: AppColors.emerald),
                   const SizedBox(width: 8),
                   const Text(AppConfig.university,
-                      style: TextStyle(
-                          color: Color(0xFFB9CBD8), fontSize: 13.5)),
+                      style:
+                          TextStyle(color: Color(0xFFB9CBD8), fontSize: 13.5)),
                 ],
               ),
               const SizedBox(height: 22),
@@ -347,9 +345,7 @@ class _LoginPageState extends State<LoginPage> {
               width: 13,
               height: 5,
               decoration: BoxDecoration(
-                color: lit
-                    ? const Color(0xFF7FD6B4)
-                    : const Color(0xFF3E6076),
+                color: lit ? const Color(0xFF7FD6B4) : const Color(0xFF3E6076),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

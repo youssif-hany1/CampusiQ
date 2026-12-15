@@ -79,6 +79,16 @@ flutter build apk --debug
 # -> build/app/outputs/flutter-apk/app-debug.apk
 ```
 
+### Side menu & settings
+
+Tap the hamburger (☰) button in the header: an emerald drawer
+(same style as the web sidebar) opens with navigation and app
+settings — data mode (Demo/Live/API), broker credentials, backend
+URL, refresh interval, alert notifications, compact density and
+reduce motion. Settings are saved on the phone (Hive) and applied
+immediately, no restart and no code edit needed. `lib/config.dart`
+still holds the factory defaults for a fresh install.
+
 ### Three data modes — one config file (`lib/config.dart`)
 - **demo** — full 48-room simulation, 2 s tick, fully offline.
 - **live** — 4 prototype rooms (ESP32) via MQTT broker
@@ -105,6 +115,9 @@ lib/
   main.dart / app.dart   <- entry + providers + theme routing
   theme.dart             <- design tokens (navy/emerald/cream)
   models/models.dart     <- Room/Sensor/Device/Energy/Alert/Schedule
+  models/app_settings.dart <- drawer settings model (Hive-persisted)
+  blocs/settings_cubit.dart <- settings state (BLoC)
+  features/shell/app_drawer.dart <- emerald side menu + settings UI
   data/
     seed.dart            <- deterministic 48/144/96 building (design numbers)
     simulation.dart      <- 2 s tick drift for simulated rooms

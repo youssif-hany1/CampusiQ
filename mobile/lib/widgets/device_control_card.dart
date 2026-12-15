@@ -10,7 +10,8 @@ import 'common.dart';
 /// pending -> ack -> confirmed flow. Used on Devices screen and
 /// inside room details.
 class DeviceControlCard extends StatefulWidget {
-  const DeviceControlCard({super.key, required this.device, this.showRoom = true});
+  const DeviceControlCard(
+      {super.key, required this.device, this.showRoom = true});
   final Device device;
   final bool showRoom;
 
@@ -146,8 +147,7 @@ class _DeviceControlCardState extends State<DeviceControlCard> {
                     child: Text('${brightness.round()}%',
                         textAlign: TextAlign.end,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.ink)),
+                            fontWeight: FontWeight.w600, color: AppColors.ink)),
                   ),
                 ],
               ),

@@ -3,54 +3,116 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'blocs/auth_cubit.dart';
 import 'blocs/building_cubit.dart';
+import 'blocs/settings_cubit.dart';
 import 'data/api_service.dart';
 import 'data/mqtt_service.dart';
 import 'data/storage_service.dart';
 import 'features/login/login_page.dart';
 import 'features/shell/app_shell.dart';
+import 'models/app_settings.dart';
 import 'theme.dart';
 
-/// Root widget: provides services + cubits, switches between
-/// Login and the app shell based on [AuthCubit] state.
-class CampusIqApp extends StatelessWidget {
+/// Root widget: owns services + cubits, switches between Login
+/// and the app shell based on [AuthCubit] state, and applies
+/// drawer settings (mode / broker / API / refresh / density /
+/// motion) at runtime whenever [SettingsCubit] changes.
+class CampusIqApp extends StatefulWidget {
   const CampusIqApp({super.key, required this.storage});
 
   final StorageService storage;
 
   @override
+  State<CampusIqApp> createState() => _CampusIqAppState();
+}
+
+class _CampusIqAppState extends State<CampusIqApp> {
+  late final ApiService _api;
+  late final SettingsCubit _settingsCubit;
+  late final AuthCubit _authCubit;
+  late final BuildingCubit _buildingCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _settingsCubit = SettingsCubit(widget.storage);
+    _api = ApiService(tokenProvider: () => widget.storage.token)
+      ..setBaseUrl(_settingsCubit.state.apiBaseUrl);
+    _authCubit = AuthCubit(
+      widget.storage,
+      _api,
+      modeProvider: () => _settingsCubit.state.mode,
+    )..restoreSession();
+    _buildingCubit = BuildingCubit(
+      widget.storage,
+      _api,
+      MqttService(),
+      _settingsCubit.state,
+    )..start();
+  }
+
+  @override
+  void dispose() {
+    _buildingCubit.close();
+    _authCubit.close();
+    _settingsCubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final api = ApiService(tokenProvider: () => storage.token);
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider<StorageService>.value(value: storage),
-        RepositoryProvider<ApiService>.value(value: api),
+        RepositoryProvider<StorageService>.value(value: widget.storage),
+        RepositoryProvider<ApiService>.value(value: _api),
       ],
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(
-            create: (_) => AuthCubit(storage, api)..restoreSession(),
-          ),
-          BlocProvider(
-            create: (_) =>
-                BuildingCubit(storage, api, MqttService())..start(),
-          ),
+          BlocProvider<SettingsCubit>.value(value: _settingsCubit),
+          BlocProvider<AuthCubit>.value(value: _authCubit),
+          BlocProvider<BuildingCubit>.value(value: _buildingCubit),
         ],
-        child: MaterialApp(
-          title: 'CampusIQ',
-          debugShowCheckedModeBanner: false,
-          theme: buildAppTheme(),
-          home: BlocBuilder<AuthCubit, AuthState>(
-            buildWhen: (a, b) => a.status != b.status,
-            builder: (context, state) {
-              return switch (state.status) {
-                AuthStatus.unknown => const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
+        child: BlocConsumer<SettingsCubit, AppSettings>(
+          // Reconfigure the data layer only when data-related
+          // settings change (not for density/motion toggles).
+          listenWhen: (a, b) =>
+              a.mode != b.mode ||
+              a.brokerUrl != b.brokerUrl ||
+              a.brokerUsername != b.brokerUsername ||
+              a.brokerPassword != b.brokerPassword ||
+              a.apiBaseUrl != b.apiBaseUrl ||
+              a.refreshSeconds != b.refreshSeconds,
+          listener: (context, settings) =>
+              _buildingCubit.applySettings(settings),
+          builder: (context, settings) {
+            return MaterialApp(
+              title: 'CampusIQ',
+              debugShowCheckedModeBanner: false,
+              theme: buildAppTheme(compact: settings.compactDensity),
+              builder: (context, child) {
+                // Reduce-motion setting: kill animations app-wide.
+                final media = MediaQuery.of(context);
+                return MediaQuery(
+                  data: media.copyWith(
+                    disableAnimations:
+                        settings.reduceMotion || media.disableAnimations,
                   ),
-                AuthStatus.signedIn => const AppShell(),
-                _ => const LoginPage(),
-              };
-            },
-          ),
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+              home: BlocBuilder<AuthCubit, AuthState>(
+                buildWhen: (a, b) => a.status != b.status,
+                builder: (context, state) {
+                  return switch (state.status) {
+                    AuthStatus.unknown => const Scaffold(
+                        body: Center(child: CircularProgressIndicator()),
+                      ),
+                    AuthStatus.signedIn => const AppShell(),
+                    _ => const LoginPage(),
+                  };
+                },
+              ),
+            );
+          },
         ),
       ),
     );

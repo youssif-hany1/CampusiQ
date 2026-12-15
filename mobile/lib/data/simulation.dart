@@ -29,8 +29,7 @@ class Simulation {
     var occupancy = room.occupancy;
     // Occasionally people arrive/leave (about 1 tick in 25 per room).
     if (_rand.nextDouble() < 0.04) {
-      occupancy = (occupancy + _rand.nextInt(7) - 3)
-          .clamp(0, room.capacity);
+      occupancy = (occupancy + _rand.nextInt(7) - 3).clamp(0, room.capacity);
     }
     final occupied = occupancy > 0;
     final temp = room.temperature == null
@@ -64,8 +63,7 @@ class Simulation {
   /// Live demand (kW) derived from room power, eased toward the
   /// design value so the Home card stays believable.
   double tickDemand(double currentKw, List<Room> rooms) {
-    final roomKw =
-        rooms.fold<int>(0, (s, r) => s + r.powerW) / 1000.0;
+    final roomKw = rooms.fold<int>(0, (s, r) => s + r.powerW) / 1000.0;
     // Scale simulated room load to building demand around 42.8 kW.
     final target = 42.8 + (roomKw - 34.0) * 0.35;
     final next = currentKw + (target - currentKw) * 0.25;

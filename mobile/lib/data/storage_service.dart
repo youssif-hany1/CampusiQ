@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../models/app_settings.dart';
 import '../models/models.dart';
 
 /// Local storage with Hive (Flutter course requirement).
@@ -56,8 +57,24 @@ class StorageService {
     await _session.delete('token');
   }
 
-  bool get rememberMe => _settings.get('rememberMe', defaultValue: true) as bool;
+  bool get rememberMe =>
+      _settings.get('rememberMe', defaultValue: true) as bool;
   String? get rememberedEmail => _settings.get('rememberedEmail') as String?;
+
+  // ---- app settings (side drawer) ----
+  AppSettings loadSettings() {
+    final raw = _settings.get('appSettings') as String?;
+    if (raw == null) return const AppSettings();
+    try {
+      return AppSettings.fromJson(
+          Map<String, dynamic>.from(jsonDecode(raw) as Map));
+    } catch (_) {
+      return const AppSettings();
+    }
+  }
+
+  Future<void> saveSettings(AppSettings settings) =>
+      _settings.put('appSettings', jsonEncode(settings.toJson()));
 
   // ---- schedules (CRUD) ----
   List<ScheduleItem>? loadSchedules() {
@@ -66,20 +83,20 @@ class StorageService {
     try {
       final list = jsonDecode(raw) as List;
       return list
-          .map((e) => ScheduleItem.fromJson(
-              Map<String, dynamic>.from(e as Map)))
+          .map(
+              (e) => ScheduleItem.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
     } catch (_) {
       return null;
     }
   }
 
-  Future<void> saveSchedules(List<ScheduleItem> items) =>
-      _schedules.put('items', jsonEncode(items.map((s) => s.toJson()).toList()));
+  Future<void> saveSchedules(List<ScheduleItem> items) => _schedules.put(
+      'items', jsonEncode(items.map((s) => s.toJson()).toList()));
 
   // ---- cached readings ----
-  Future<void> cacheRooms(List<Room> rooms) => _cache.put(
-      'rooms', jsonEncode(rooms.map((r) => r.toJson()).toList()));
+  Future<void> cacheRooms(List<Room> rooms) =>
+      _cache.put('rooms', jsonEncode(rooms.map((r) => r.toJson()).toList()));
 
   List<Room>? cachedRooms() {
     final raw = _cache.get('rooms') as String?;

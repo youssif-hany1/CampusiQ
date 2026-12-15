@@ -1,7 +1,13 @@
+import 'dart:io';
+
 import 'package:campusiq_mobile/blocs/auth_cubit.dart';
 import 'package:campusiq_mobile/data/seed.dart';
 import 'package:campusiq_mobile/data/simulation.dart';
+import 'package:campusiq_mobile/config.dart';
+import 'package:campusiq_mobile/data/storage_service.dart';
+import 'package:campusiq_mobile/models/app_settings.dart';
 import 'package:campusiq_mobile/models/models.dart';
+import 'package:hive/hive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,19 +16,15 @@ void main() {
 
     test('48 rooms: 28 classrooms, 12 labs, 8 offices', () {
       expect(building.rooms.length, 48);
-      expect(
-          building.rooms.where((r) => r.type == 'Classroom').length, 28);
-      expect(
-          building.rooms.where((r) => r.type == 'Laboratory').length, 12);
+      expect(building.rooms.where((r) => r.type == 'Classroom').length, 28);
+      expect(building.rooms.where((r) => r.type == 'Laboratory').length, 12);
       expect(building.rooms.where((r) => r.type == 'Office').length, 8);
     });
 
     test('32 occupied / 15 available / 1 offline', () {
       expect(building.rooms.where((r) => r.isOccupied).length, 32);
       expect(
-          building.rooms
-              .where((r) => r.status == RoomStatus.available)
-              .length,
+          building.rooms.where((r) => r.status == RoomStatus.available).length,
           15);
       expect(building.rooms.where((r) => r.isOffline).length, 1);
     });
@@ -39,10 +41,8 @@ void main() {
     test('96 devices, 94 online, 36 lights on, 28 AC on', () {
       expect(building.devices.length, 96);
       expect(building.devices.where((d) => d.online).length, 94);
-      expect(
-          building.devices.where((d) => d.isLight && d.on).length, 36);
-      expect(
-          building.devices.where((d) => !d.isLight && d.on).length, 28);
+      expect(building.devices.where((d) => d.isLight && d.on).length, 36);
+      expect(building.devices.where((d) => !d.isLight && d.on).length, 28);
     });
 
     test('average temperature is about 23.2 °C', () {
@@ -105,6 +105,65 @@ void main() {
       final schedule =
           ScheduleItem.fromJson(Seed.buildSchedules().first.toJson());
       expect(schedule.name, Seed.buildSchedules().first.name);
+    });
+  });
+
+  group('App settings (side drawer)', () {
+    test('defaults mirror the config file', () {
+      const settings = AppSettings();
+      expect(settings.mode, AppConfig.mode);
+      expect(settings.refreshSeconds, 2);
+      expect(settings.notifications, isTrue);
+      expect(settings.brokerConfigured, isFalse);
+    });
+
+    test('JSON round-trip keeps every field', () {
+      const original = AppSettings(
+        mode: DataMode.live,
+        brokerUrl: 'wss://cluster.example:8884/mqtt',
+        brokerUsername: 'campus',
+        brokerPassword: 'secret',
+        apiBaseUrl: 'http://192.168.1.5:5000/api',
+        refreshSeconds: 5,
+        notifications: false,
+        compactDensity: true,
+        reduceMotion: true,
+      );
+      final restored = AppSettings.fromJson(original.toJson());
+      expect(restored.mode, DataMode.live);
+      expect(restored.brokerUrl, original.brokerUrl);
+      expect(restored.brokerUsername, original.brokerUsername);
+      expect(restored.apiBaseUrl, original.apiBaseUrl);
+      expect(restored.refreshSeconds, 5);
+      expect(restored.notifications, isFalse);
+      expect(restored.compactDensity, isTrue);
+      expect(restored.brokerConfigured, isTrue);
+    });
+
+    test('invalid refresh interval falls back to 2s', () {
+      final restored = AppSettings.fromJson({'refreshSeconds': 99});
+      expect(restored.refreshSeconds, 2);
+    });
+
+    test('settings persist in Hive through StorageService', () async {
+      final dir = await Directory.systemTemp.createTemp('campusiq_hive');
+      Hive.init(dir.path);
+      await Hive.openBox('session');
+      await Hive.openBox('settings');
+      await Hive.openBox('schedules');
+      await Hive.openBox('cache');
+      final storage = StorageService();
+      await storage.saveSettings(const AppSettings(
+        mode: DataMode.api,
+        refreshSeconds: 1,
+        compactDensity: true,
+      ));
+      final loaded = storage.loadSettings();
+      expect(loaded.mode, DataMode.api);
+      expect(loaded.refreshSeconds, 1);
+      expect(loaded.compactDensity, isTrue);
+      await Hive.close();
+      await dir.delete(recursive: true);
     });
   });
 }

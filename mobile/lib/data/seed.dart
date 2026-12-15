@@ -20,23 +20,85 @@ class Seed {
 
   // The first rooms match the design PDF exactly.
   static const _named = <Map<String, Object?>>[
-    {'code': 'C-101', 'name': 'Lecture Hall', 'type': 'Classroom', 'floor': 1, 'capacity': 40, 'occupancy': 32, 'temp': 23.4},
-    {'code': 'C-102', 'name': 'Seminar Room', 'type': 'Classroom', 'floor': 1, 'capacity': 24, 'occupancy': 0, 'temp': 22.1},
-    {'code': 'L-201', 'name': 'Computer Lab', 'type': 'Laboratory', 'floor': 2, 'capacity': 30, 'occupancy': 24, 'temp': 24.8},
-    {'code': 'L-202', 'name': 'Physics Lab', 'type': 'Laboratory', 'floor': 2, 'capacity': 24, 'occupancy': 0, 'temp': null, 'offline': true},
-    {'code': 'O-301', 'name': 'Faculty Office', 'type': 'Office', 'floor': 3, 'capacity': 8, 'occupancy': 4, 'temp': 22.6},
-    {'code': 'O-302', 'name': 'Admin Office', 'type': 'Office', 'floor': 3, 'capacity': 4, 'occupancy': 0, 'temp': 22.0},
+    {
+      'code': 'C-101',
+      'name': 'Lecture Hall',
+      'type': 'Classroom',
+      'floor': 1,
+      'capacity': 40,
+      'occupancy': 32,
+      'temp': 23.4
+    },
+    {
+      'code': 'C-102',
+      'name': 'Seminar Room',
+      'type': 'Classroom',
+      'floor': 1,
+      'capacity': 24,
+      'occupancy': 0,
+      'temp': 22.1
+    },
+    {
+      'code': 'L-201',
+      'name': 'Computer Lab',
+      'type': 'Laboratory',
+      'floor': 2,
+      'capacity': 30,
+      'occupancy': 24,
+      'temp': 24.8
+    },
+    {
+      'code': 'L-202',
+      'name': 'Physics Lab',
+      'type': 'Laboratory',
+      'floor': 2,
+      'capacity': 24,
+      'occupancy': 0,
+      'temp': null,
+      'offline': true
+    },
+    {
+      'code': 'O-301',
+      'name': 'Faculty Office',
+      'type': 'Office',
+      'floor': 3,
+      'capacity': 8,
+      'occupancy': 4,
+      'temp': 22.6
+    },
+    {
+      'code': 'O-302',
+      'name': 'Admin Office',
+      'type': 'Office',
+      'floor': 3,
+      'capacity': 4,
+      'occupancy': 0,
+      'temp': 22.0
+    },
   ];
 
   static const _classroomNames = [
-    'Lecture Hall', 'Seminar Room', 'Tutorial Room', 'Classroom', 'Lecture Room'
+    'Lecture Hall',
+    'Seminar Room',
+    'Tutorial Room',
+    'Classroom',
+    'Lecture Room'
   ];
   static const _labNames = [
-    'Computer Lab', 'Electronics Lab', 'Networks Lab', 'Physics Lab',
-    'Chemistry Lab', 'AI Lab', 'Embedded Systems Lab'
+    'Computer Lab',
+    'Electronics Lab',
+    'Networks Lab',
+    'Physics Lab',
+    'Chemistry Lab',
+    'AI Lab',
+    'Embedded Systems Lab'
   ];
   static const _officeNames = [
-    'Faculty Office', 'Admin Office', 'Staff Office', 'Department Office', 'IT Office'
+    'Faculty Office',
+    'Admin Office',
+    'Staff Office',
+    'Department Office',
+    'IT Office'
   ];
 
   static ({List<Room> rooms, List<Sensor> sensors, List<Device> devices})
@@ -75,8 +137,7 @@ class Seed {
             : occupied
                 ? RoomStatus.occupied
                 : RoomStatus.available,
-        lastSeen:
-            offline ? now.subtract(const Duration(minutes: 12)) : now,
+        lastSeen: offline ? now.subtract(const Duration(minutes: 12)) : now,
       ));
       used.add(code);
     }
@@ -99,10 +160,38 @@ class Seed {
     // Named rooms already give 3 occupied, 2 available, 1 offline.
     var occupiedLeft = 32 - 3;
     var availableLeft = 15 - 2;
-    final plan = <({String type, String prefix, int count, List<String> names, int capMin, int capMax})>[
-      (type: 'Classroom', prefix: 'C', count: 26, names: _classroomNames, capMin: 24, capMax: 60),
-      (type: 'Laboratory', prefix: 'L', count: 10, names: _labNames, capMin: 20, capMax: 36),
-      (type: 'Office', prefix: 'O', count: 6, names: _officeNames, capMin: 4, capMax: 10),
+    final plan = <({
+      String type,
+      String prefix,
+      int count,
+      List<String> names,
+      int capMin,
+      int capMax
+    })>[
+      (
+        type: 'Classroom',
+        prefix: 'C',
+        count: 26,
+        names: _classroomNames,
+        capMin: 24,
+        capMax: 60
+      ),
+      (
+        type: 'Laboratory',
+        prefix: 'L',
+        count: 10,
+        names: _labNames,
+        capMin: 20,
+        capMax: 36
+      ),
+      (
+        type: 'Office',
+        prefix: 'O',
+        count: 6,
+        names: _officeNames,
+        capMin: 4,
+        capMax: 10
+      ),
     ];
 
     for (final group in plan) {
@@ -141,8 +230,8 @@ class Seed {
 
     // Nudge temperatures so the building average is 23.2 °C (design).
     final withTemp = rooms.where((r) => r.temperature != null).toList();
-    final avg =
-        withTemp.fold<double>(0, (s, r) => s + r.temperature!) / withTemp.length;
+    final avg = withTemp.fold<double>(0, (s, r) => s + r.temperature!) /
+        withTemp.length;
     final shift = 23.2 - avg;
     for (var i = 0; i < rooms.length; i++) {
       final t = rooms[i].temperature;
@@ -217,7 +306,10 @@ class Seed {
         brightness: occupied ? _between(60, 100).round() : 0,
         online: !offline,
         mode: _pick(const [
-          DeviceMode.auto, DeviceMode.auto, DeviceMode.manual, DeviceMode.eco
+          DeviceMode.auto,
+          DeviceMode.auto,
+          DeviceMode.manual,
+          DeviceMode.eco
         ]),
         lastUpdated: room.lastSeen,
       ));
@@ -231,7 +323,10 @@ class Seed {
         setpoint: _pick(const [22, 22, 23, 23, 24]),
         online: !offline,
         mode: _pick(const [
-          DeviceMode.auto, DeviceMode.auto, DeviceMode.manual, DeviceMode.eco
+          DeviceMode.auto,
+          DeviceMode.auto,
+          DeviceMode.manual,
+          DeviceMode.eco
         ]),
         lastUpdated: room.lastSeen,
       ));
@@ -274,8 +369,30 @@ class Seed {
   /// mobile Home screen; demand 42.8 kW).
   static EnergyData buildEnergy() {
     const profile = <double>[
-      7, 6.5, 6, 6.2, 7.5, 11, 18, 27, 36, 41, 42.8, 44.5,
-      40, 38, 39, 41, 37, 30, 24, 18, 14, 11, 9, 7.5,
+      7,
+      6.5,
+      6,
+      6.2,
+      7.5,
+      11,
+      18,
+      27,
+      36,
+      41,
+      42.8,
+      44.5,
+      40,
+      38,
+      39,
+      41,
+      37,
+      30,
+      24,
+      18,
+      14,
+      11,
+      9,
+      7.5,
     ];
     return const EnergyData(
       todayKwh: 326.4,

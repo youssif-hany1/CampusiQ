@@ -78,8 +78,13 @@ class _RoomsPageState extends State<RoomsPage> {
                 const SizedBox(height: 14),
                 FilterChips(
                   options: const [
-                    'All', 'Occupied', 'Available', 'Offline',
-                    'Classrooms', 'Labs', 'Offices',
+                    'All',
+                    'Occupied',
+                    'Available',
+                    'Offline',
+                    'Classrooms',
+                    'Labs',
+                    'Offices',
                   ],
                   selected: _filter,
                   onSelected: (v) => setState(() => _filter = v),
@@ -101,8 +106,7 @@ class _RoomsPageState extends State<RoomsPage> {
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700)),
                       ),
-                      for (final room
-                          in rooms.where((r) => r.floor == floor))
+                      for (final room in rooms.where((r) => r.floor == floor))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: _RoomCard(room: room),
@@ -174,7 +178,8 @@ class _RoomCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text('${room.type} · Floor ${room.floor} · Capacity ${room.capacity}',
+              Text(
+                  '${room.type} · Floor ${room.floor} · Capacity ${room.capacity}',
                   style:
                       const TextStyle(color: AppColors.muted, fontSize: 12.5)),
               const SizedBox(height: 12),
@@ -191,7 +196,8 @@ class _RoomCard extends StatelessWidget {
               else
                 Row(
                   children: [
-                    _metric(Icons.thermostat_rounded,
+                    _metric(
+                        Icons.thermostat_rounded,
                         room.temperature == null
                             ? '--'
                             : '${room.temperature!.toStringAsFixed(1)}°C'),
@@ -335,8 +341,7 @@ class RoomDetailPage extends StatelessWidget {
                       ),
                       child: Icon(
                         switch (sensors[i].type) {
-                          SensorType.temperature =>
-                            Icons.thermostat_rounded,
+                          SensorType.temperature => Icons.thermostat_rounded,
                           SensorType.motion => Icons.directions_walk_rounded,
                           SensorType.occupancy => Icons.people_outline_rounded,
                         },
@@ -346,8 +351,7 @@ class RoomDetailPage extends StatelessWidget {
                         size: 21,
                       ),
                     ),
-                    title: Text(
-                        '${sensors[i].id} · ${sensors[i].typeLabel}',
+                    title: Text('${sensors[i].id} · ${sensors[i].typeLabel}',
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(sensors[i].online
                         ? 'Online · Battery ${sensors[i].battery ?? '--'}%'
@@ -356,9 +360,8 @@ class RoomDetailPage extends StatelessWidget {
                       sensors[i].online
                           ? Icons.check_circle_rounded
                           : Icons.error_rounded,
-                      color: sensors[i].online
-                          ? AppColors.emerald
-                          : AppColors.red,
+                      color:
+                          sensors[i].online ? AppColors.emerald : AppColors.red,
                       size: 20,
                     ),
                   ),

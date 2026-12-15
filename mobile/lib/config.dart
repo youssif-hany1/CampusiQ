@@ -59,6 +59,7 @@ class AppConfig {
   static const String apiBaseUrl = 'http://localhost:5000/api';
 
   // Branding
+  static const String appVersion = '1.0.0';
   static const String university = 'Banha University';
   static const String teamName = 'Top 10';
   static const String buildingName = 'Main Academic Building';

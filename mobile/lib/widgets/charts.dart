@@ -92,8 +92,8 @@ class _AreaLinePainter extends CustomPainter {
             style: const TextStyle(color: AppColors.muted, fontSize: 10)),
         textDirection: TextDirection.ltr,
       )..layout();
-      final x = (point(hour).dx - tp.width / 2)
-          .clamp(leftPad, size.width - tp.width);
+      final x =
+          (point(hour).dx - tp.width / 2).clamp(leftPad, size.width - tp.width);
       tp.paint(canvas, Offset(x, h + 4));
     }
   }
@@ -168,9 +168,7 @@ class _BarPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
       label.paint(
-          canvas,
-          Offset(x + (barWidth - label.width) / 2,
-              topPad + h + 5));
+          canvas, Offset(x + (barWidth - label.width) / 2, topPad + h + 5));
     }
   }
 

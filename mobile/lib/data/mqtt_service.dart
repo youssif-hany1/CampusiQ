@@ -36,9 +36,15 @@ class MqttService {
   bool get isConnected =>
       _client?.connectionStatus?.state == MqttConnectionState.connected;
 
-  Future<bool> connect() async {
-    if (!AppConfig.brokerConfigured) return false;
-    final uri = Uri.parse(AppConfig.mqttBrokerUrl);
+  /// Connect using the broker values from Settings (drawer),
+  /// which default to the placeholders in lib/config.dart.
+  Future<bool> connect({
+    required String brokerUrl,
+    required String username,
+    required String password,
+  }) async {
+    disconnect();
+    final uri = Uri.parse(brokerUrl);
     final useWebSocket = uri.scheme == 'ws' || uri.scheme == 'wss';
     final secure = uri.scheme == 'wss' || uri.scheme == 'mqtts';
     final port = uri.hasPort ? uri.port : (useWebSocket ? 8884 : 8883);
@@ -57,7 +63,7 @@ class MqttService {
       client.websocketProtocols = ['mqtt'];
     }
     client.connectionMessage = MqttConnectMessage()
-        .authenticateAs(AppConfig.mqttUsername, AppConfig.mqttPassword)
+        .authenticateAs(username, password)
         .withClientIdentifier(client.clientIdentifier)
         .startClean();
 

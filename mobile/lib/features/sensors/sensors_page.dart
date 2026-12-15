@@ -56,14 +56,14 @@ class _SensorsPageState extends State<SensorsPage> {
               children: [
                 Row(
                   children: [
-                    _miniStat('Total', '${state.sensors.length}',
-                        AppColors.ink),
+                    _miniStat(
+                        'Total', '${state.sensors.length}', AppColors.ink),
                     const SizedBox(width: 12),
                     _miniStat('Online', '${state.onlineSensors}',
                         AppColors.emeraldDark),
                     const SizedBox(width: 12),
-                    _miniStat('Offline', '${state.offlineSensors}',
-                        AppColors.red),
+                    _miniStat(
+                        'Offline', '${state.offlineSensors}', AppColors.red),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -74,8 +74,12 @@ class _SensorsPageState extends State<SensorsPage> {
                 const SizedBox(height: 14),
                 FilterChips(
                   options: const [
-                    'All', 'Online', 'Offline',
-                    'Temperature', 'Motion', 'Occupancy',
+                    'All',
+                    'Online',
+                    'Offline',
+                    'Temperature',
+                    'Motion',
+                    'Occupancy',
                   ],
                   selected: _filter,
                   onSelected: (v) => setState(() => _filter = v),
@@ -105,8 +109,7 @@ class _SensorsPageState extends State<SensorsPage> {
     );
   }
 
-  Widget _sensorTile(
-      BuildContext context, Sensor sensor, BuildingState state) {
+  Widget _sensorTile(BuildContext context, Sensor sensor, BuildingState state) {
     final room = state.roomByCode(sensor.roomCode);
     final reading = switch (sensor.type) {
       SensorType.temperature => room?.temperature == null
@@ -165,8 +168,7 @@ class _SensorsPageState extends State<SensorsPage> {
           child: Column(
             children: [
               Text(label,
-                  style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12)),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 12)),
               const SizedBox(height: 4),
               Text(value,
                   style: TextStyle(

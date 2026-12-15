@@ -24,8 +24,18 @@ class _EnergyPageState extends State<EnergyPage> {
     final state = context.watch<BuildingCubit>().state;
     final e = state.energy;
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
     final now = DateTime.now();
 
@@ -188,8 +198,8 @@ class _EnergyPageState extends State<EnergyPage> {
                                             width: 12,
                                             height: 12,
                                             decoration: BoxDecoration(
-                                              color: DonutChart.colors[i %
-                                                  DonutChart.colors.length],
+                                              color: DonutChart.colors[
+                                                  i % DonutChart.colors.length],
                                               borderRadius:
                                                   BorderRadius.circular(3),
                                             ),

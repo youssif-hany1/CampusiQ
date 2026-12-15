@@ -167,8 +167,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
     final hhmm =
         '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}';
     await cubit.upsertSchedule(ScheduleItem(
-      id: widget.existing?.id ??
-          'sch-${DateTime.now().millisecondsSinceEpoch}',
+      id: widget.existing?.id ?? 'sch-${DateTime.now().millisecondsSinceEpoch}',
       name: _name.text.trim(),
       days: _days,
       time: hhmm,
@@ -210,10 +209,11 @@ class _ScheduleFormState extends State<_ScheduleForm> {
               initialValue: _days,
               decoration: const InputDecoration(labelText: 'Days'),
               items: const [
-                'Mon–Fri', 'Every day', 'Weekends', 'Mon, Wed, Fri',
-              ]
-                  .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                  .toList(),
+                'Mon–Fri',
+                'Every day',
+                'Weekends',
+                'Mon, Wed, Fri',
+              ].map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
               onChanged: (v) => setState(() => _days = v ?? _days),
             ),
             const SizedBox(height: 16),
@@ -226,9 +226,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
                 'Lighting dims · unoccupied AC off',
                 'Eco mode',
                 'Auto mode',
-              ]
-                  .map((a) => DropdownMenuItem(value: a, child: Text(a)))
-                  .toList(),
+              ].map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
               onChanged: (v) => setState(() => _action = v ?? _action),
             ),
             const SizedBox(height: 16),
@@ -239,12 +237,12 @@ class _ScheduleFormState extends State<_ScheduleForm> {
               title: const Text('Time'),
               trailing: Text(
                 _time.format(context),
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               onTap: () async {
-                final picked = await showTimePicker(
-                    context: context, initialTime: _time);
+                final picked =
+                    await showTimePicker(context: context, initialTime: _time);
                 if (picked != null) setState(() => _time = picked);
               },
             ),

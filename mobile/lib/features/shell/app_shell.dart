@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/auth_cubit.dart';
+import '../../blocs/building_cubit.dart';
+import '../../blocs/settings_cubit.dart';
 import '../../config.dart';
 import '../../theme.dart';
 import '../alerts/alerts_page.dart';
@@ -10,9 +12,11 @@ import '../energy/energy_page.dart';
 import '../home/home_page.dart';
 import '../rooms/rooms_page.dart';
 import '../sensors/sensors_page.dart';
+import 'app_drawer.dart';
 
 /// App shell: bottom navigation (Home, Rooms, Sensors, Devices,
-/// Energy) + profile/logout sheet from the Home header avatar.
+/// Energy), emerald settings drawer (hamburger in the header),
+/// and the profile/logout sheet from the header avatar.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -73,7 +77,8 @@ class _AppShellState extends State<AppShell> {
                   color: AppColors.emeraldDark),
               title: const Text(
                   '${AppConfig.university} · Team ${AppConfig.teamName}'),
-              subtitle: Text('Data mode: ${AppConfig.mode.name}'),
+              subtitle: Text(
+                  'Data mode: ${context.read<SettingsCubit>().state.mode.name}'),
             ),
             const Divider(),
             ListTile(
@@ -105,55 +110,78 @@ class _AppShellState extends State<AppShell> {
       EnergyPage(onBell: _openAlerts),
     ];
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          IndexedStack(index: _index, children: pages),
-          // Profile avatar, top-right over the navy header.
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
-            right: 76,
-            child: InkWell(
-              onTap: _openProfile,
-              borderRadius: BorderRadius.circular(999),
-              child: const CircleAvatar(
-                radius: 19,
-                backgroundColor: AppColors.emerald,
-                child: Text('AD',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
+    return BlocListener<BuildingCubit, BuildingState>(
+      // Alert notifications setting: snackbar on new alerts only.
+      listenWhen: (a, b) =>
+          b.alerts.length > a.alerts.length &&
+          context.read<SettingsCubit>().state.notifications,
+      listener: (context, state) {
+        final alert = state.alerts.first;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('${alert.title} — ${alert.detail}'),
+          backgroundColor: AppColors.emeraldDark,
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'View',
+            textColor: Colors.white,
+            onPressed: _openAlerts,
+          ),
+        ));
+      },
+      child: Scaffold(
+        drawer: AppDrawer(
+          selectedIndex: _index,
+          onNavigate: (tab) => setState(() => _index = tab),
+        ),
+        body: Stack(
+          children: [
+            IndexedStack(index: _index, children: pages),
+            // Profile avatar, top-right over the navy header.
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 10,
+              right: 76,
+              child: InkWell(
+                onTap: _openProfile,
+                borderRadius: BorderRadius.circular(999),
+                child: const CircleAvatar(
+                  radius: 19,
+                  backgroundColor: AppColors.emerald,
+                  child: Text('AD',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.grid_view_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.meeting_room_outlined),
-            label: 'Rooms',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.sensors_rounded),
-            label: 'Sensors',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.tune_rounded),
-            label: 'Devices',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.show_chart_rounded),
-            label: 'Energy',
-          ),
-        ],
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_rounded),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.meeting_room_outlined),
+              label: 'Rooms',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.sensors_rounded),
+              label: 'Sensors',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.tune_rounded),
+              label: 'Devices',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.show_chart_rounded),
+              label: 'Energy',
+            ),
+          ],
+        ),
       ),
     );
   }

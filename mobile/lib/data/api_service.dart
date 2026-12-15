@@ -29,11 +29,16 @@ class ApiService {
 
   final Dio _dio;
 
+  /// Point the client at a new backend (Settings drawer, api mode).
+  void setBaseUrl(String baseUrl) {
+    if (baseUrl.trim().isNotEmpty) _dio.options.baseUrl = baseUrl.trim();
+  }
+
   /// POST /auth/login -> { token, user: { name, role } }
   Future<({String token, String name, String role})> login(
       String email, String password) async {
-    final res = await _dio.post('/auth/login',
-        data: {'email': email, 'password': password});
+    final res = await _dio
+        .post('/auth/login', data: {'email': email, 'password': password});
     final data = Map<String, dynamic>.from(res.data as Map);
     final user = Map<String, dynamic>.from(data['user'] as Map? ?? {});
     return (
@@ -68,8 +73,7 @@ class ApiService {
     return _list(res.data).map(AlertItem.fromJson).toList();
   }
 
-  Future<void> markAlertRead(String id) =>
-      _dio.post('/alerts/$id/read');
+  Future<void> markAlertRead(String id) => _dio.post('/alerts/$id/read');
 
   Future<List<ScheduleItem>> fetchSchedules() async {
     final res = await _dio.get('/schedules');
