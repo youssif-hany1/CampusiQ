@@ -1,0 +1,60 @@
+name: Build CampusIQ APK
+
+# Builds a debug APK of the CampusIQ Flutter app on GitHub's runners,
+# so no local Gradle/Android setup is needed. The APK is uploaded as a
+# workflow artifact named "campusiq-debug-apk" (download from the
+# Actions tab -> this run -> Artifacts; requires GitHub sign-in).
+#
+# Layout assumption: the Flutter project lives in the "mobile/" folder
+# of this repository. If the project is at the repository root instead,
+# remove the working-directory lines and the "mobile/" path prefixes.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/build-campusiq-apk.yml"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: mobile
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        working-directory: mobile
+        run: flutter test
+
+      - name: Build debug APK
+        working-directory: mobile
+        run: flutter build apk --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: campusiq-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          
