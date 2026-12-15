@@ -1,0 +1,135 @@
+# CampusIQ — Mobile App (Flutter)
+
+**Smart College Building System · Banha University · Team Top 10**
+
+Flutter mobile app for the CampusIQ graduation project, built to
+the mobile UI design (Login, Home, Rooms, Sensors, Devices
+Control, Energy Analytics) and sharing the exact data model,
+numbers and MQTT contract with the CampusIQ web app.
+
+---
+
+## 🇪🇬 بالعربي — التشغيل بسرعة
+
+### المتطلبات
+- Flutter SDK (stable) + Android Studio أو VS Code مع إضافة Flutter
+- أول مرة بس: `flutter pub get` محتاج إنترنت (بينزل الحزم). لو النت
+  هوت سبوت ومحدود، اعملها على واي فاي الجامعة.
+
+### التشغيل على الموبايل / الإيميوليتور
+```bash
+cd campusiq-mobile
+flutter pub get
+flutter run
+```
+تسجيل الدخول في وضع Demo: أي إيميل شكله صح + باسورد 6 حروف أو أكتر.
+
+### بناء APK
+```bash
+flutter build apk --debug      # للتجربة على موبايلك
+flutter build apk --release    # نسخة نهائية
+```
+الملف بيطلع في `build/app/outputs/flutter-apk/app-debug.apk`.
+
+### الأوضاع التلاتة (ملف واحد بس: `lib/config.dart`)
+| الوضع | معناه |
+|---|---|
+| `demo` | محاكاة كاملة 48 غرفة، بيشتغل أوفلاين من غير هاردوير ولا باك إند. للعرض والمناقشة. |
+| `live` | الماكيت الحقيقي (4 غرف ESP32) بيتصل عن طريق MQTT Broker، وباقي الـ44 غرفة محاكاة. الغرف الحقيقية عليها علامة LIVE. |
+| `api` | الباك إند ASP.NET Core لما يجهز (REST + JWT عن طريق Dio). |
+
+### توصيل الماكيت في وضع Live
+1. اعملوا حساب HiveMQ Cloud مجاني (cluster).
+2. في `lib/config.dart`: حطوا `mqttBrokerUrl` و`mqttUsername`
+   و`mqttPassword`، وخلوا `mode = DataMode.live`.
+3. فريق الهاردوير يحط نفس بيانات البروكر والواي فاي في كود الـ
+   ESP32 (موجود في فولدر الويب `hardware/esp32-room-node/`)، وكل
+   بوردة ليها `DEVICE_ID` مختلف: `esp32-room1` لحد `esp32-room4`
+   (مقابلة لغرف C-101 وC-102 وL-201 وO-301).
+4. شغلوا الأبلكيشن: القراءات الحقيقية هتظهر لحظياً، وأي أمر
+   تشغيل نور/تكييف من الأبلكيشن هيروح للـ ESP32 ويرجع تأكيد
+   (ack) قبل ما الواجهة تعرض الحالة الجديدة.
+
+### اللي محتاجينه من الفرق التانية
+- **الهاردوير:** حساب البروكر + واي فاي 2.4GHz + توصيل الحساسات
+  والريلايات زي ما هو موضح في كود الـ ESP32.
+- **الباك إند:** تنفيذ `docs/API-CONTRACT.md` (نفس عقد الويب)،
+  وبعدها نقلب الوضع لـ `api` من `lib/config.dart` بس.
+- **الذكاء الاصطناعي:** خدمة التنبؤ بالطاقة وكشف الشذوذ هتغذي
+  صفحة Energy والتنبيهات عن طريق الباك إند لاحقاً.
+- **إشعارات FCM:** محتاجة إعداد Firebase من الفريق (الخطوات في
+  `lib/services/notification_service.dart`). التنبيهات جوه
+  الأبلكيشن شغالة من غيرها.
+
+---
+
+## 🇬🇧 English
+
+### Run
+```bash
+cd campusiq-mobile
+flutter pub get   # first time needs internet (university Wi-Fi if hotspot is limited)
+flutter run
+```
+Demo login: any valid-format email + password of 6+ characters.
+
+### Build APK
+```bash
+flutter build apk --debug
+# -> build/app/outputs/flutter-apk/app-debug.apk
+```
+
+### Three data modes — one config file (`lib/config.dart`)
+- **demo** — full 48-room simulation, 2 s tick, fully offline.
+- **live** — 4 prototype rooms (ESP32) via MQTT broker
+  (`college/{deviceId}/telemetry|commands|ack|availability`),
+  LIVE-badged, remaining 44 rooms simulated. Commands show
+  pending until the ESP32 acks; timeout reverts with an error.
+- **api** — Dio REST client + JWT against `docs/API-CONTRACT.md`
+  (same contract as the web app), graceful unreachable banner.
+
+### Flutter-course requirements — where they live
+| Requirement | Where |
+|---|---|
+| BLoC state management | `lib/blocs/auth_cubit.dart`, `lib/blocs/building_cubit.dart` (flutter_bloc Cubits) |
+| Local storage | Hive boxes in `lib/data/storage_service.dart` (session, settings, schedules CRUD, cached readings). Hive chosen over SQFlite: no SQL boilerplate, works on mobile + web. |
+| Dio networking | `lib/data/api_service.dart` (JWT interceptor, REST contract) |
+| Forms + validation | `lib/features/login/login_page.dart` + `Validators` in `auth_cubit.dart`; schedule form in `lib/features/schedules/` |
+| Navigation | Bottom navigation shell + pushed detail/alerts/schedules screens |
+| Charts | Custom-painted (`lib/widgets/charts.dart`, CustomPainter) — no chart package, explainable in defense |
+
+### Project structure
+```
+lib/
+  config.dart            <- THE one config file (mode, broker, API URL)
+  main.dart / app.dart   <- entry + providers + theme routing
+  theme.dart             <- design tokens (navy/emerald/cream)
+  models/models.dart     <- Room/Sensor/Device/Energy/Alert/Schedule
+  data/
+    seed.dart            <- deterministic 48/144/96 building (design numbers)
+    simulation.dart      <- 2 s tick drift for simulated rooms
+    storage_service.dart <- Hive
+    api_service.dart     <- Dio (api mode)
+    mqtt_service.dart    <- MQTT (live mode)
+  blocs/                 <- AuthCubit, BuildingCubit + state
+  features/              <- login, shell, home, rooms, sensors,
+                            devices, energy, alerts, schedules
+  widgets/               <- shared cards, header, charts, device control
+  services/              <- FCM notification stub (setup steps inside)
+test/campusiq_test.dart  <- seed numbers, simulation, validators, JSON
+docs/API-CONTRACT.md     <- backend + MQTT contract (shared with web)
+```
+
+### Defense talking points
+- One codebase, three data sources: the UI never knows whether
+  data came from simulation, MQTT, or REST — `BuildingCubit`
+  owns the source, screens only render `BuildingState`.
+- The app never lies about device state: controls stay
+  "pending" until the ESP32 ack (or simulated/API confirmation)
+  arrives; on timeout it reverts and tells the user.
+- 48 rooms / 144 sensors / 96 devices are seeded
+  deterministically to match the design; the 4 prototype rooms
+  replace their simulated twins in live mode.
+- Schedules and session persist locally in Hive; alerts work
+  in-app today, FCM push is a documented stub pending Firebase
+  setup by the team.

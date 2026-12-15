@@ -1,0 +1,61 @@
+# CampusIQ Mobile — Build Log
+
+Standing rule: dedicated log, evidence first. Steps, decisions,
+verification results, honest gaps.
+
+## 2026-12-15 — Initial build
+
+### Inputs read
+- Mobile design PDF `CampusIQ___Login.pdf` (6 screens rendered
+  and inspected: Login navy hero, Home stats + energy chart,
+  Rooms, Sensors 144/138/6, Devices Control, Energy Analytics).
+- Web app `campusiq-web/src/config.js`, `src/data/seed.js`,
+  `docs/API-CONTRACT.md` — data model/numbers/topics ported 1:1.
+- Flutter-course requirements map (BLoC, Hive/SQFlite, Dio,
+  forms/validation). Eng. Hossam approval to reuse for the
+  course still pending; user said build anyway.
+
+### Decisions
+- Branding: Banha University, Team Top 10, generic
+  "Administrator" user. No personal name anywhere (grep-checked).
+- State: flutter_bloc Cubits (AuthCubit, BuildingCubit).
+- Storage: Hive (over SQFlite — simpler, web-safe).
+- Networking: Dio (api mode), mqtt_client (live mode).
+- Charts: CustomPainter, no fl_chart dependency.
+- Sensors seeded 138 online / 6 offline to match mobile design
+  (web seed shows 141/3; rooms/devices numbers identical).
+- Energy today 326.4 kWh per mobile Home design.
+- FCM: documented stub only, not faked.
+
+### Environment
+- No Flutter/Dart preinstalled. Downloading Flutter stable
+  3.50.3 (Dart 3.14.3) tarball to ~/workspace/tools/ in
+  background while writing code; Android SDK 34 + JDK 17
+  already present under ~/android.
+
+### Verification
+- (pending SDK) flutter create scaffold for android/, pub get,
+  analyze, test, build apk --debug.
+
+### Verification results (2026-12-15)
+- Installed Flutter 3.50.3 / Dart 3.14.3 locally (~/workspace/tools)
+  purely for verification; Android scaffold generated with
+  `flutter create --org edu.banha --platforms=android`, app label
+  set to CampusIQ, INTERNET permission added for live/api modes.
+- `flutter pub get` OK (66 dependencies resolved).
+- `flutter analyze`: no errors/warnings. Only info-level
+  deprecation notices that `package:flutter/material.dart` is
+  deprecated on this future SDK (3.50) — standard import kept
+  deliberately for compatibility with older Flutter installs.
+- `flutter test`: 10/10 passed (seed numbers 48/144/96,
+  32/15/1 rooms, 138/6 sensors, 36 lights + 28 AC on, avg temp
+  23.2 °C, energy design values, simulation live-room safety,
+  validators, JSON round-trip).
+- Grep: no personal name, no Northbridge/Alex Morgan.
+- APK build NOT completed in this sandbox: Gradle wrapper
+  download and daemon dispatch are blocked by the sandbox
+  proxy/socket restrictions (known limitation). Code is
+  analyze+test verified; first APK build is on the user's
+  laptop: `flutter pub get && flutter build apk --debug`.
+- android/gradle.properties heap lowered to -Xmx2G (template
+  default 8G is heavy for a student laptop).

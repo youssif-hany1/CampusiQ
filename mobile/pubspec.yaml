@@ -1,0 +1,32 @@
+name: campusiq_mobile
+description: "CampusIQ — Smart College Building System (Team Top 10, Banha University)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # State management (Flutter course requirement: BLoC)
+  flutter_bloc: ^9.1.0
+  equatable: ^2.0.7
+  # Local storage (course requirement). Hive chosen over SQFlite:
+  # no SQL boilerplate, works on mobile + web, fast key-value boxes.
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  # Networking for api mode (course requirement: Dio)
+  dio: ^5.7.0
+  # Live mode: MQTT to the broker (same topics as the web app)
+  mqtt_client: ^10.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
