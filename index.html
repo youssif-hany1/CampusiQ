@@ -10,5 +10,31 @@
   </head>
   <body>
     <div id="root"></div>
-  </body>
+  <script>
+(function(){
+  var locked=false, y=0;
+  function sync(){
+    var open=document.querySelector('.sidebar.open');
+    if(open && !locked){
+      locked=true; y=window.scrollY||0;
+      document.body.style.position='fixed';
+      document.body.style.top=(-y)+'px';
+      document.body.style.left='0';
+      document.body.style.right='0';
+      document.body.style.width='100%';
+    } else if(!open && locked){
+      locked=false;
+      document.body.style.position='';
+      document.body.style.top='';
+      document.body.style.left='';
+      document.body.style.right='';
+      document.body.style.width='';
+      window.scrollTo(0,y);
+    }
+  }
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:['class']});
+  setInterval(sync,300);
+})();
+</script>
+</body>
 </html>
