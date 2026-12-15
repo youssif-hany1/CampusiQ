@@ -12,25 +12,7 @@
     <div id="root"></div>
 <script>
 (function(){
-  var tabs=[['#/','Home'],['#/rooms','Rooms'],['#/sensors','Sensors'],['#/devices','Devices'],['#/energy','Energy']];
-  function ensureTabs(){
-    var topbar=document.querySelector('.topbar');
-    if(!topbar||document.querySelector('.header-tabs'))return;
-    var bar=document.createElement('nav');bar.className='header-tabs';
-    tabs.forEach(function(t){var a=document.createElement('a');a.href=t[0];a.textContent=t[1];bar.appendChild(a);});
-    var crumb=topbar.querySelector('.breadcrumb');if(crumb){crumb.replaceWith(bar);}else{topbar.appendChild(bar);}mark();
-  }
-  function mark(){
-    var h=location.hash||'#/';
-    document.querySelectorAll('.header-tabs a').forEach(function(a){
-      a.classList.toggle('active',a.getAttribute('href')===h);
-    });
-    var active=document.querySelector('.header-tabs a.active');
-    if(active)active.scrollIntoView({inline:'center',block:'nearest'});
-  }
-  new MutationObserver(ensureTabs).observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('hashchange',mark);
-  var startY=0;
+        var startY=0;
   document.addEventListener('touchstart',function(e){startY=e.touches[0].clientY;},{passive:true});
   document.addEventListener('touchmove',function(e){
     var sidebar=document.querySelector('.sidebar.open');
