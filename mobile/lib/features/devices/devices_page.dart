@@ -11,8 +11,7 @@ import '../schedules/schedules_page.dart';
 /// actions, schedules entry, searchable device list with
 /// toggles / brightness / setpoint (pending -> ack flow).
 class DevicesPage extends StatefulWidget {
-  const DevicesPage({super.key, required this.onBell});
-  final VoidCallback onBell;
+  const DevicesPage({super.key});
 
   @override
   State<DevicesPage> createState() => _DevicesPageState();
@@ -57,11 +56,6 @@ class _DevicesPageState extends State<DevicesPage> {
 
     return Column(
       children: [
-        CampusHeader(
-          title: 'Devices Control',
-          subtitle: 'Comfort and control, room by room',
-          onBell: widget.onBell,
-        ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),

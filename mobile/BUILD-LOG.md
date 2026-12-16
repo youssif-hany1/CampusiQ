@@ -92,3 +92,21 @@ verification results, honest gaps.
   Home->Rooms, fling right back, tap Energy). Full suite 15/15
   passed; analyze info-only (future-SDK material deprecations).
   Name grep clean. APK rebuilds on GitHub Actions after push.
+
+## Fixed header above swipeable pages (16 Dec 2026)
+- User: swipe works, but the whole header slid with the page.
+  Per-page CampusHeader removed from Home/Rooms/Sensors/Devices/
+  Energy; one fixed CampusHeader now lives in app_shell.dart
+  above the PageView (hamburger, logo, avatar, bell, building
+  selector). Only the page body swipes. Title/subtitle text
+  changes in place per tab with a subtle 180ms fade
+  (AnimatedSwitcher, no horizontal slide; instant when Reduce
+  motion is on). Home greeting/date and live counts moved to
+  the shell header text; avatar moved from overlay into the
+  header trailing slot. Unused onBell params dropped from
+  Rooms/Sensors/Devices/Energy.
+- Swipe widget test extended: exactly one CampusHeader, not a
+  descendant of PageView, same top-left position after fling,
+  title text becomes "Rooms". Suite 15/15 passed; analyze
+  info-only. Name grep clean. APK rebuilds on GitHub Actions
+  after push (debug auto; release needs dispatch).

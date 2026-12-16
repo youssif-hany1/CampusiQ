@@ -9,8 +9,7 @@ import '../../widgets/common.dart';
 /// Energy Analytics screen (design page 6): total consumption,
 /// live demand, peak, hourly/weekly/monthly charts, breakdown.
 class EnergyPage extends StatefulWidget {
-  const EnergyPage({super.key, required this.onBell});
-  final VoidCallback onBell;
+  const EnergyPage({super.key});
 
   @override
   State<EnergyPage> createState() => _EnergyPageState();
@@ -41,11 +40,6 @@ class _EnergyPageState extends State<EnergyPage> {
 
     return Column(
       children: [
-        CampusHeader(
-          title: 'Energy Analytics',
-          subtitle: 'Understand demand. Use energy wisely.',
-          onBell: widget.onBell,
-        ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),

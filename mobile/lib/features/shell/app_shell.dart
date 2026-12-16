@@ -6,6 +6,7 @@ import '../../blocs/building_cubit.dart';
 import '../../blocs/settings_cubit.dart';
 import '../../config.dart';
 import '../../theme.dart';
+import '../../widgets/common.dart';
 import '../alerts/alerts_page.dart';
 import '../devices/devices_page.dart';
 import '../energy/energy_page.dart';
@@ -14,10 +15,12 @@ import '../rooms/rooms_page.dart';
 import '../sensors/sensors_page.dart';
 import 'app_drawer.dart';
 
-/// App shell: swipeable pages + bottom navigation (Home, Rooms,
-/// Sensors, Devices, Energy) kept in sync, emerald settings
-/// drawer (hamburger in the header), and the profile/logout
-/// sheet from the header avatar.
+/// App shell: one FIXED header above swipeable pages + bottom
+/// navigation (Home, Rooms, Sensors, Devices, Energy) kept in
+/// sync, emerald settings drawer (hamburger in the header), and
+/// the profile/logout sheet from the header avatar. Only the
+/// page body swipes; the header stays in place and its title
+/// text changes per tab.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -52,6 +55,41 @@ class _AppShellState extends State<AppShell> {
         curve: Curves.easeOutCubic,
       );
     }
+  }
+
+  /// Fixed-header title/subtitle for the current tab. The header
+  /// itself never moves; only this text changes in place.
+  (String, String) _headerText(BuildContext context) {
+    final state = context.watch<BuildingCubit>().state;
+    final user = context.watch<AuthCubit>().state;
+    final now = DateTime.now();
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    final greeting = now.hour < 12
+        ? 'Good morning'
+        : now.hour < 18
+            ? 'Good afternoon'
+            : 'Good evening';
+    return switch (_index) {
+      1 => (
+          'Rooms',
+          '${state.rooms.length} rooms · ${state.occupiedRooms} occupied now'
+        ),
+      2 => (
+          'Sensors',
+          '${state.sensors.length} sensors · One connected campus'
+        ),
+      3 => ('Devices Control', 'Comfort and control, room by room'),
+      4 => ('Energy Analytics', 'Understand demand. Use energy wisely.'),
+      _ => (
+          '$greeting, ${user.name.split(' ').first}',
+          '${weekdays[now.weekday - 1]}, ${now.day} '
+              '${months[now.month - 1]} ${now.year} · Facilities overview'
+        ),
+    };
   }
 
   void _openAlerts() => Navigator.of(context).push(
@@ -128,11 +166,12 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final pages = [
       HomePage(onNavigate: _goTo, onBell: _openAlerts),
-      RoomsPage(onBell: _openAlerts),
-      SensorsPage(onBell: _openAlerts),
-      DevicesPage(onBell: _openAlerts),
-      EnergyPage(onBell: _openAlerts),
+      const RoomsPage(),
+      const SensorsPage(),
+      const DevicesPage(),
+      const EnergyPage(),
     ];
+    final (headerTitle, headerSubtitle) = _headerText(context);
 
     return BlocListener<BuildingCubit, BuildingState>(
       // Alert notifications setting: snackbar on new alerts only.
@@ -160,36 +199,45 @@ class _AppShellState extends State<AppShell> {
         // Left-edge drag still opens the drawer; swipes starting
         // elsewhere on the page move between tabs.
         drawerEdgeDragWidth: 28,
-        body: Stack(
+        body: Column(
           children: [
-            // Swipe left/right to move between tabs. Inner
-            // horizontal scrollers and sliders win the gesture
-            // arena where they exist; vertical page scrolling is
-            // unaffected. Pages are kept alive so scroll
-            // positions and state survive tab switches.
-            PageView(
-              controller: _pageController,
-              onPageChanged: (i) => setState(() => _index = i),
-              children: [
-                for (final page in pages) _KeepAlivePage(child: page),
-              ],
-            ),
-            // Profile avatar, top-right over the navy header.
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 10,
-              right: 76,
-              child: InkWell(
-                onTap: _openProfile,
-                borderRadius: BorderRadius.circular(999),
-                child: const CircleAvatar(
-                  radius: 19,
-                  backgroundColor: AppColors.emerald,
-                  child: Text('AD',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700)),
+            // Fixed header: outside the PageView, so it never
+            // slides with the page swipe. Title text changes in
+            // place per tab.
+            CampusHeader(
+              title: headerTitle,
+              subtitle: headerSubtitle,
+              onBell: _openAlerts,
+              trailing: Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: InkWell(
+                  onTap: _openProfile,
+                  borderRadius: BorderRadius.circular(999),
+                  child: const CircleAvatar(
+                    radius: 19,
+                    backgroundColor: AppColors.emerald,
+                    child: Text('AD',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700)),
+                  ),
                 ),
+              ),
+            ),
+            // Swipe left/right to move between tabs; only this
+            // body area moves. Inner horizontal scrollers and
+            // sliders win the gesture arena where they exist;
+            // vertical page scrolling is unaffected. Pages are
+            // kept alive so scroll positions and state survive
+            // tab switches.
+            Expanded(
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (i) => setState(() => _index = i),
+                children: [
+                  for (final page in pages) _KeepAlivePage(child: page),
+                ],
               ),
             ),
           ],

@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../blocs/building_cubit.dart';
+import '../blocs/settings_cubit.dart';
 import '../config.dart';
 import '../models/models.dart';
 import '../theme.dart';
 
-/// Navy header used on every main screen (design: logo + bell,
-/// big title, subtitle, building selector bar).
+/// Navy header fixed above the swipeable pages in the app shell
+/// (design: logo + bell, big title, subtitle, building selector
+/// bar). It never slides with the page swipe; only the title and
+/// subtitle text change in place (subtle fade) per tab.
 class CampusHeader extends StatelessWidget {
   const CampusHeader({
     super.key,
@@ -86,19 +89,37 @@ class CampusHeader extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-              child: Text(title,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w700)),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Text(subtitle,
-                  style: const TextStyle(
-                      color: Color(0xFFB9CBD8), fontSize: 13.5)),
+            // Title + subtitle stay in place; text fades when the
+            // tab changes instead of sliding with the page.
+            AnimatedSwitcher(
+              duration: context.select<SettingsCubit, bool>(
+                      (c) => c.state.reduceMotion)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.centerLeft,
+                children: [...previous, if (current != null) current],
+              ),
+              child: Column(
+                key: ValueKey(title),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+                    child: Text(title,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: Text(subtitle,
+                        style: const TextStyle(
+                            color: Color(0xFFB9CBD8), fontSize: 13.5)),
+                  ),
+                ],
+              ),
             ),
             InkWell(
               onTap: () => showBuildingSheet(context),

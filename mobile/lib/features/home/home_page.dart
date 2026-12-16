@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../blocs/auth_cubit.dart';
 import '../../blocs/building_cubit.dart';
 import '../../models/models.dart';
 import '../../theme.dart';
@@ -25,43 +24,12 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   String _range = 'Today';
 
-  String get _greeting {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<BuildingCubit>().state;
-    final user = context.watch<AuthCubit>().state;
-    final now = DateTime.now();
-    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ];
-    final dateLabel =
-        '${weekdays[now.weekday - 1]}, ${now.day} ${months[now.month - 1]} ${now.year} · Facilities overview';
 
     return Column(
       children: [
-        CampusHeader(
-          title: '$_greeting, ${user.name.split(' ').first}',
-          subtitle: dateLabel,
-          onBell: widget.onBell,
-        ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),

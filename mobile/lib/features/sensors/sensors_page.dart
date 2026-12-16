@@ -10,8 +10,7 @@ import '../rooms/rooms_page.dart';
 /// Sensors screen (design page 4): 144 total / 138 online /
 /// 6 offline, search, type + status filters, sensor list.
 class SensorsPage extends StatefulWidget {
-  const SensorsPage({super.key, required this.onBell});
-  final VoidCallback onBell;
+  const SensorsPage({super.key});
 
   @override
   State<SensorsPage> createState() => _SensorsPageState();
@@ -43,11 +42,6 @@ class _SensorsPageState extends State<SensorsPage> {
 
     return Column(
       children: [
-        CampusHeader(
-          title: 'Sensors',
-          subtitle: '${state.sensors.length} sensors · One connected campus',
-          onBell: widget.onBell,
-        ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),

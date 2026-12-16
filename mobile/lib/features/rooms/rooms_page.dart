@@ -10,8 +10,7 @@ import '../../widgets/device_control_card.dart';
 /// Rooms screen (design page 3): summary counts, search, status
 /// filters, room cards grouped by floor. Tap a room for details.
 class RoomsPage extends StatefulWidget {
-  const RoomsPage({super.key, required this.onBell});
-  final VoidCallback onBell;
+  const RoomsPage({super.key});
 
   @override
   State<RoomsPage> createState() => _RoomsPageState();
@@ -44,12 +43,6 @@ class _RoomsPageState extends State<RoomsPage> {
 
     return Column(
       children: [
-        CampusHeader(
-          title: 'Rooms',
-          subtitle:
-              '${state.rooms.length} rooms · ${state.occupiedRooms} occupied now',
-          onBell: widget.onBell,
-        ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),
