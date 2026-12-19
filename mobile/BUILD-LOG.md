@@ -378,3 +378,22 @@ verification results, honest gaps.
   failures map to a clear message.
 - New widget test reproduces the pushed-route setup and asserts
   the OTP screen becomes visible. analyze 0 errors, test 46/46.
+
+## 2026-12-19 Auth security fixes (any-password after sign out)
+- Report: after sign out, signing in with any password entered
+  the app; no success messages after OTP/login.
+- Root cause: AuthCubit listened to Supabase authChanges and
+  signed in on ANY session event (token refresh / leftover
+  session) whenever status was not signedIn — including while
+  a password login was in flight or right after sign out, so a
+  stale session event could race and beat the password check.
+- Fix: session events are ignored after explicit sign out and
+  during password login; only the login/verify result itself
+  (requiring a real session from Supabase) signs in. Sign out
+  uses local scope + always clears local session. Wrong
+  password/OTP throw and stay out with a clear error.
+- Added 'Login successful' / 'Sign up successfully' snackbar
+  (translated in 6 languages) on entering the app.
+- New test/auth_security_test.dart (fake auth): wrong password
+  rejected, stale session after sign out cannot re-enter,
+  wrong OTP rejected, notices set. analyze 0 errors, test 49/49.

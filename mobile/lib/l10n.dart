@@ -338,6 +338,8 @@ const Map<String, String> arabicStrings = {
   'This email already has an account. Sign in instead.':
       'الإيميل دا عنده حساب أصلًا، سجل دخول بدل كده.',
   'Wrong email or password.': 'الإيميل أو كلمة المرور غلط.',
+  'Login successful': 'تم تسجيل الدخول بنجاح',
+  'Sign up successfully': 'تم إنشاء الحساب بنجاح',
   'Confirm your email with the code we sent first.':
       'أكد إيميلك بالكود اللي بعتنا الأول.',
   'Invalid or expired code. Try again.':
@@ -580,6 +582,8 @@ const Map<String, String> frenchStrings = {
   'This email already has an account. Sign in instead.':
       'Cet e-mail a déjà un compte. Connectez-vous.',
   'Wrong email or password.': 'E-mail ou mot de passe incorrect.',
+  'Login successful': 'Connexion réussie',
+  'Sign up successfully': 'Inscription réussie',
   'Confirm your email with the code we sent first.':
       'Confirmez d’abord votre e-mail avec le code envoyé.',
   'Invalid or expired code. Try again.': 'Code invalide ou expiré. Réessayez.',
@@ -823,6 +827,8 @@ const Map<String, String> germanStrings = {
   'This email already has an account. Sign in instead.':
       'Diese E-Mail hat bereits ein Konto. Melden Sie sich an.',
   'Wrong email or password.': 'Falsche E-Mail oder falsches Passwort.',
+  'Login successful': 'Anmeldung erfolgreich',
+  'Sign up successfully': 'Registrierung erfolgreich',
   'Confirm your email with the code we sent first.':
       'Bestätigen Sie zuerst Ihre E-Mail mit dem gesendeten Code.',
   'Invalid or expired code. Try again.':
@@ -1064,6 +1070,8 @@ const Map<String, String> spanishStrings = {
   'This email already has an account. Sign in instead.':
       'Este correo ya tiene una cuenta. Inicia sesión.',
   'Wrong email or password.': 'Correo o contraseña incorrectos.',
+  'Login successful': 'Inicio de sesión exitoso',
+  'Sign up successfully': 'Registro exitoso',
   'Confirm your email with the code we sent first.':
       'Confirma primero tu correo con el código enviado.',
   'Invalid or expired code. Try again.':
@@ -1304,6 +1312,8 @@ const Map<String, String> turkishStrings = {
   'This email already has an account. Sign in instead.':
       'Bu e-postanın zaten hesabı var. Giriş yapın.',
   'Wrong email or password.': 'E-posta veya şifre yanlış.',
+  'Login successful': 'Giriş başarılı',
+  'Sign up successfully': 'Kayıt başarılı',
   'Confirm your email with the code we sent first.':
       'Önce gönderdiğimiz kodla e-postanızı doğrulayın.',
   'Invalid or expired code. Try again.':

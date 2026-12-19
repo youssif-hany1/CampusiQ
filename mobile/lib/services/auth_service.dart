@@ -127,13 +127,11 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await _auth
-        .signUp(
-          email: email.trim(),
-          password: password,
-          data: {'full_name': name.trim()},
-        )
-        .timeout(const Duration(seconds: 25));
+    final response = await _auth.signUp(
+      email: email.trim(),
+      password: password,
+      data: {'full_name': name.trim()},
+    ).timeout(const Duration(seconds: 25));
     final user = response.user;
     // Supabase hides whether an email is already registered by
     // returning a user with no identities and sending no email.
@@ -163,8 +161,10 @@ class AuthService {
           type: OtpType.signup,
         )
         .timeout(const Duration(seconds: 25));
-    final user = response.user ?? _auth.currentUser;
-    if (user == null) {
+    final user = response.user;
+    // A wrong code must never enter the app: only a real
+    // session returned by verifyOTP counts as verified.
+    if (user == null || response.session == null) {
       throw const AuthException('Invalid or expired code. Try again.');
     }
     return _toAppUser(user);
@@ -179,10 +179,18 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await _auth.signInWithPassword(
-      email: email.trim(),
-      password: password,
-    );
+    final response = await _auth
+        .signInWithPassword(
+          email: email.trim(),
+          password: password,
+        )
+        .timeout(const Duration(seconds: 25));
+    // Wrong password: Supabase throws above. If it ever
+    // returns without a session, treat it as rejected too —
+    // never fall back to any cached user.
+    if (response.user == null || response.session == null) {
+      throw const AuthException('Invalid login credentials');
+    }
     return _toAppUser(response.user!);
   }
 
@@ -201,7 +209,9 @@ class AuthService {
 
   Future<void> signOut() async {
     if (!_available) return;
-    await _auth.signOut();
+    // Local scope clears the session stored on this phone
+    // even if the network call to revoke it would fail.
+    await _auth.signOut(scope: SignOutScope.local);
   }
 
   /// True when login failed only because the email was never

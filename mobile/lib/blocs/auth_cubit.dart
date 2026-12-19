@@ -65,6 +65,7 @@ class AuthState extends Equatable {
     this.errorMessage,
     this.photoUrl,
     this.supabaseAvailable = false,
+    this.noticeMessage,
   });
 
   final AuthStatus status;
@@ -80,6 +81,10 @@ class AuthState extends Equatable {
   /// false means the demo-login fallback is in use.
   final bool supabaseAvailable;
 
+  /// One-off success message ('Login successful' /
+  /// 'Sign up successfully') shown when entering the app.
+  final String? noticeMessage;
+
   bool get isSignedIn => status == AuthStatus.signedIn;
 
   AuthState copyWith({
@@ -90,6 +95,7 @@ class AuthState extends Equatable {
     String? errorMessage,
     String? photoUrl,
     bool? supabaseAvailable,
+    String? noticeMessage,
   }) =>
       AuthState(
         status: status ?? this.status,
@@ -99,11 +105,20 @@ class AuthState extends Equatable {
         errorMessage: errorMessage,
         photoUrl: photoUrl ?? this.photoUrl,
         supabaseAvailable: supabaseAvailable ?? this.supabaseAvailable,
+        noticeMessage: noticeMessage,
       );
 
   @override
-  List<Object?> get props =>
-      [status, email, name, role, errorMessage, photoUrl, supabaseAvailable];
+  List<Object?> get props => [
+        status,
+        email,
+        name,
+        role,
+        errorMessage,
+        photoUrl,
+        supabaseAvailable,
+        noticeMessage
+      ];
 }
 
 /// Authentication Cubit (BLoC pattern, course requirement).
@@ -118,6 +133,15 @@ class AuthCubit extends Cubit<AuthState> {
     // Google sign-in returns through a deep link; when the
     // Supabase session appears, this moves the app inside.
     _authSubscription = _authService.authChanges.listen((user) {
+      // Session events (token refresh, cached session) must
+      // never sign the user in by themselves: after an
+      // explicit sign-out, or while a password login is in
+      // flight, only that login's own result decides. This
+      // was the 'any password works after sign out' bug: a
+      // leftover session event raced the password check.
+      if (_signedOutExplicitly || state.status == AuthStatus.signingIn) {
+        return;
+      }
       if (user != null && state.status != AuthStatus.signedIn) {
         _storage.saveSession(email: user.email, remember: true);
         emit(_stateForUser(user));
@@ -126,6 +150,8 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   StreamSubscription<AppUser?>? _authSubscription;
+
+  bool _signedOutExplicitly = false;
 
   @override
   Future<void> close() {
@@ -161,7 +187,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  AuthState _stateForUser(AppUser user) => AuthState(
+  AuthState _stateForUser(AppUser user, {String? notice}) => AuthState(
         status: AuthStatus.signedIn,
         email: user.email,
         name: (user.name == null || user.name!.isEmpty)
@@ -169,6 +195,7 @@ class AuthCubit extends Cubit<AuthState> {
             : user.name!,
         photoUrl: user.photoUrl,
         supabaseAvailable: true,
+        noticeMessage: notice,
       );
 
   Future<void> login({
@@ -187,7 +214,8 @@ class AuthCubit extends Cubit<AuthState> {
           email: user.email,
           remember: remember,
         );
-        emit(_stateForUser(user));
+        _signedOutExplicitly = false;
+        emit(_stateForUser(user, notice: 'Login successful'));
         return;
       }
       String? token;
@@ -267,7 +295,8 @@ class AuthCubit extends Cubit<AuthState> {
       if (user != null) {
         // Email confirmation off in the dashboard: straight in.
         await _storage.saveSession(email: user.email, remember: true);
-        emit(_stateForUser(user));
+        _signedOutExplicitly = false;
+        emit(_stateForUser(user, notice: 'Sign up successfully'));
       } else {
         emit(AuthState(
           status: AuthStatus.needsOtpVerification,
@@ -292,7 +321,8 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final user = await _authService.verifyOtp(email: email, code: code);
       await _storage.saveSession(email: user.email, remember: true);
-      emit(_stateForUser(user));
+      _signedOutExplicitly = false;
+      emit(_stateForUser(user, notice: 'Sign up successfully'));
     } catch (e) {
       // Stay on the OTP screen so the code can be retyped.
       emit(state.copyWith(
@@ -332,6 +362,7 @@ class AuthCubit extends Cubit<AuthState> {
       ));
       return;
     }
+    _signedOutExplicitly = false;
     emit(state.copyWith(status: AuthStatus.signingIn));
     try {
       final opened = await _authService.loginWithGoogle();
@@ -366,7 +397,14 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
-    await _authService.signOut();
+    _signedOutExplicitly = true;
+    try {
+      await _authService.signOut();
+    } catch (_) {
+      // Even if revoking fails, the local session is cleared
+      // below and session events stay ignored until the next
+      // explicit successful login.
+    }
     await _storage.clearSession();
     emit(AuthState(
       status: AuthStatus.signedOut,

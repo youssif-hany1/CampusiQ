@@ -15,6 +15,7 @@ import 'services/auth_service.dart';
 import 'features/maintenance/maintenance_reports_page.dart';
 import 'features/schedules/schedules_page.dart';
 import 'features/shell/app_shell.dart';
+import 'l10n.dart';
 import 'models/app_settings.dart';
 import 'theme.dart';
 
@@ -134,18 +135,34 @@ class _CampusIqAppState extends State<CampusIqApp> {
                   ),
                 );
               },
-              home: BlocBuilder<AuthCubit, AuthState>(
-                buildWhen: (a, b) => a.status != b.status,
-                builder: (context, state) {
-                  return switch (state.status) {
-                    AuthStatus.unknown => const Scaffold(
-                        body: Center(child: CircularProgressIndicator()),
-                      ),
-                    AuthStatus.signedIn => const AppShell(),
-                    AuthStatus.needsOtpVerification => const VerifyEmailPage(),
-                    _ => const LoginPage(),
-                  };
+              home: BlocListener<AuthCubit, AuthState>(
+                // 'Login successful' / 'Sign up successfully'
+                // confirmation when entering the app.
+                listenWhen: (a, b) =>
+                    b.status == AuthStatus.signedIn &&
+                    b.noticeMessage != null &&
+                    a.noticeMessage != b.noticeMessage,
+                listener: (context, state) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(context.t(state.noticeMessage!)),
+                    backgroundColor: const Color(0xFF0A8A5F),
+                    behavior: SnackBarBehavior.floating,
+                  ));
                 },
+                child: BlocBuilder<AuthCubit, AuthState>(
+                  buildWhen: (a, b) => a.status != b.status,
+                  builder: (context, state) {
+                    return switch (state.status) {
+                      AuthStatus.unknown => const Scaffold(
+                          body: Center(child: CircularProgressIndicator()),
+                        ),
+                      AuthStatus.signedIn => const AppShell(),
+                      AuthStatus.needsOtpVerification =>
+                        const VerifyEmailPage(),
+                      _ => const LoginPage(),
+                    };
+                  },
+                ),
               ),
             );
           },
