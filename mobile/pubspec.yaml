@@ -16,19 +16,25 @@ dependencies:
   # State management (Flutter course requirement: BLoC)
   flutter_bloc: ^9.1.0
   equatable: ^2.0.7
-  # Local storage (course requirement). Hive chosen over SQFlite:
-  # no SQL boilerplate, works on mobile + web, fast key-value boxes.
+  # Local storage (course requirements): Hive boxes for session /
+  # settings / schedules, plus a Hive TypeAdapter model for saved
+  # maintenance reports.
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  # Networking for api mode (course requirement: Dio)
+  # Networking (course requirement: Dio) — api mode + reports
   dio: ^5.7.0
   # Live mode: MQTT to the broker (same topics as the web app)
   mqtt_client: ^10.5.0
+  # SQLite local database (course requirement: sqflite)
+  sqflite: ^2.4.8
+  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.13
 
 flutter:
   uses-material-design: true

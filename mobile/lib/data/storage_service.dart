@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../models/app_settings.dart';
+import '../features/maintenance/maintenance_report.dart';
 import '../models/models.dart';
 
 /// Local storage with Hive (Flutter course requirement).
@@ -11,19 +12,28 @@ import '../models/models.dart';
 ///  - settings  : remember-me, preferences
 ///  - schedules : schedule CRUD, persisted as JSON strings
 ///  - cache     : last known readings (shown instantly on launch)
+///  - savedReports : maintenance reports saved by the user,
+///    stored as objects with a Hive TypeAdapter
+///    (@HiveType on MaintenanceReport)
 class StorageService {
   static const _sessionBox = 'session';
   static const _settingsBox = 'settings';
   static const _schedulesBox = 'schedules';
   static const _cacheBox = 'cache';
+  static const savedReportsBox = 'savedReports';
 
   Future<void> init() async {
     await Hive.initFlutter();
+    // Register the generated TypeAdapter before opening its box.
+    if (!Hive.isAdapterRegistered(1)) {
+      Hive.registerAdapter(MaintenanceReportAdapter());
+    }
     await Future.wait([
       Hive.openBox(_sessionBox),
       Hive.openBox(_settingsBox),
       Hive.openBox(_schedulesBox),
       Hive.openBox(_cacheBox),
+      Hive.openBox<MaintenanceReport>(savedReportsBox),
     ]);
   }
 

@@ -10,6 +10,7 @@ import '../../models/app_settings.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../alerts/alerts_page.dart';
+import '../maintenance/maintenance_reports_page.dart';
 import '../schedules/schedules_page.dart';
 
 /// Emerald side drawer, matched to the web sidebar. Opened by the
@@ -143,6 +144,11 @@ class _AppDrawerState extends State<AppDrawer> {
                 Icons.schedule_rounded,
                 'Schedules',
                 onTap: () => _pushPage(const SchedulesPage()),
+              ),
+              _entryTile(
+                Icons.build_rounded,
+                'Maintenance Reports',
+                onTap: () => _pushPage(const MaintenanceReportsPage()),
               ),
               _entryTile(
                 Icons.help_outline_rounded,
