@@ -57,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
         listenWhen: (a, b) => b.status == AuthStatus.error,
         listener: (context, state) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.errorMessage ?? 'Sign-in failed'),
+            content: Text(context.t(state.errorMessage ?? 'Sign-in failed')),
             backgroundColor: AppColors.red,
             behavior: SnackBarBehavior.floating,
           ));
@@ -224,15 +224,15 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       BlocBuilder<AuthCubit, AuthState>(
                         buildWhen: (a, b) =>
-                            a.firebaseAvailable != b.firebaseAvailable,
-                        builder: (context, state) => state.firebaseAvailable
+                            a.supabaseAvailable != b.supabaseAvailable,
+                        builder: (context, state) => state.supabaseAvailable
                             ? const SizedBox.shrink()
                             : Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Center(
                                   child: Text(
                                     context.t(
-                                        'Demo sign-in: Firebase is not set up yet.'),
+                                        'Demo sign-in: Supabase is not set up yet.'),
                                     style: const TextStyle(
                                         color: AppColors.muted, fontSize: 12),
                                   ),

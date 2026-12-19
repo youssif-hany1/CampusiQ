@@ -58,6 +58,30 @@ class AppConfig {
   // ----------------------------------------------------------
   static const String apiBaseUrl = 'http://localhost:5000/api';
 
+  // ----------------------------------------------------------
+  // REAL LOGIN — Supabase Auth (email OTP code + Google).
+  // The team's Supabase project (wired 19 Dec 2026). The
+  // publishable key is public by design and safe in the app;
+  // NEVER paste the secret/service_role key into the app.
+  // Email OTP needs the Confirm signup template to contain
+  // {{ .Token }} in the Supabase dashboard (see
+  // docs/SUPABASE-SETUP-AR.md).
+  // ----------------------------------------------------------
+  static const String supabaseUrl =
+      'https://ommfpwtzrrzmmudmsvjb.supabase.co';
+  static const String supabaseAnonKey =
+      'sb_publishable_XaYS9Mp-uXIVNZ-MPj610Q_9ZWuipoj';
+
+  /// Deep link Google sign-in returns to. The same value must
+  /// be added in Supabase Dashboard -> Authentication ->
+  /// URL Configuration -> Redirect URLs, and the scheme is
+  /// declared in android/app/src/main/AndroidManifest.xml.
+  static const String authRedirectUrl = 'edu.banha.campusiq://login-callback/';
+
+  /// True once the Supabase placeholders above are filled in.
+  static bool get supabaseConfigured =>
+      supabaseUrl.startsWith('https://') && supabaseAnonKey.isNotEmpty;
+
   // Branding
   static const String appVersion = '1.0.0';
   static const String university = 'Banha University';

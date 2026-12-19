@@ -7,9 +7,9 @@ import '../../l10n.dart';
 import '../../theme.dart';
 
 /// Create Account screen: name / email / password with form
-/// validation (course requirement). On submit, Firebase creates
-/// the account and emails a verification link; the app then
-/// shows the verify-email screen.
+/// validation (course requirement). On submit, Supabase creates
+/// the account and emails a 6-digit OTP code; the app then
+/// shows the OTP screen to enter the code.
 class CreateAccountPage extends StatefulWidget {
   const CreateAccountPage({super.key});
 
@@ -56,7 +56,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         listenWhen: (a, b) => b.status == AuthStatus.error,
         listener: (context, state) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.errorMessage ?? 'Sign-up failed'),
+            content: Text(context.t(state.errorMessage ?? 'Sign-up failed')),
             backgroundColor: AppColors.red,
             behavior: SnackBarBehavior.floating,
           ));
@@ -79,7 +79,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                 const SizedBox(height: 6),
                 Text(
                   context.t(
-                      'We will email you a verification link to activate your account.'),
+                      'We will email you a 6-digit code to activate your account.'),
                   style: const TextStyle(color: AppColors.muted, fontSize: 14),
                 ),
                 const SizedBox(height: 26),

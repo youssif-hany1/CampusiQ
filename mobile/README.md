@@ -22,7 +22,11 @@ cd campusiq-mobile
 flutter pub get
 flutter run
 ```
-تسجيل الدخول في وضع Demo: أي إيميل شكله صح + باسورد 6 حروف أو أكتر.
+تسجيل الدخول الحقيقي بـ Supabase: إنشاء حساب بيبعت كود OTP من
+6 أرقام على الإيميل، وفيه دخول بجوجل وصورة الحساب بتظهر فوق.
+الخطوات بالعربي في `docs/SUPABASE-SETUP-AR.md`. لحد ما تحط رابط
+Supabase والمفتاح العام في `lib/config.dart`، الدخول تجريبي
+(Demo): أي إيميل شكله صح + باسورد 6 حروف أو أكتر.
 
 ### بناء APK
 ```bash
@@ -57,7 +61,7 @@ flutter build apk --release    # نسخة نهائية
   وبعدها نقلب الوضع لـ `api` من `lib/config.dart` بس.
 - **الذكاء الاصطناعي:** خدمة التنبؤ بالطاقة وكشف الشذوذ هتغذي
   صفحة Energy والتنبيهات عن طريق الباك إند لاحقاً.
-- **إشعارات FCM:** محتاجة إعداد Firebase من الفريق (الخطوات في
+- **إشعارات FCM:** محتاجة إعداد Firebase من الفريق (منفصلة عن اللوجين اللي بقى Supabase؛ الخطوات في
   `lib/services/notification_service.dart`). التنبيهات جوه
   الأبلكيشن شغالة من غيرها.
 
@@ -71,7 +75,13 @@ cd campusiq-mobile
 flutter pub get   # first time needs internet (university Wi-Fi if hotspot is limited)
 flutter run
 ```
-Demo login: any valid-format email + password of 6+ characters.
+Real login: Supabase Auth — create account, a 6-digit OTP code is
+emailed to confirm it, then email/password login, plus Google
+sign-in with the account photo in the header circle (AD initials
+when there is no photo). Setup: docs/SUPABASE-SETUP-AR.md (Arabic,
+step by step). Until the Supabase URL + anon key are pasted into
+lib/config.dart, the app falls back to demo login (any valid-format
+email + 6+ password) with an on-screen notice.
 
 ### Build APK
 ```bash
@@ -131,7 +141,7 @@ lib/
                             devices, energy, alerts, schedules,
                             maintenance (reports: Bloc+Dio+SQLite+Hive)
   widgets/               <- shared cards, header, charts, device control
-  services/              <- FCM notification stub (setup steps inside)
+  services/              <- auth_service (Supabase OTP/Google) + FCM stub
 test/campusiq_test.dart  <- seed numbers, simulation, validators, JSON
 docs/API-CONTRACT.md     <- backend + MQTT contract (shared with web)
 ```

@@ -16,9 +16,10 @@ Future<void> main() async {
   // see services/notification_service.dart).
   await NotificationService().init();
 
-  // Real login (Firebase Auth). Without google-services.json
-  // this returns false and the app uses the demo login fallback
-  // instead of crashing. See docs/FIREBASE-SETUP-AR.md.
+  // Real login (Supabase Auth, email OTP + Google). Without
+  // the Supabase URL + anon key in lib/config.dart this
+  // returns false and the app uses the demo login fallback
+  // instead of crashing. See docs/SUPABASE-SETUP-AR.md.
   final authService = AuthService();
   await authService.init();
 

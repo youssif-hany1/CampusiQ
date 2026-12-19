@@ -1,6 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config.dart';
 
 /// Simple user info the UI needs, whatever the sign-in method was.
 class AppUser {
@@ -17,34 +17,68 @@ class AppUser {
   final bool emailVerified;
 }
 
-/// Real authentication with Firebase Auth + Google Sign-In.
-///
-/// Firebase needs the team's own project config
-/// (android/app/google-services.json, see docs/FIREBASE-SETUP-AR.md).
-/// Until that file exists, [init] fails quietly, [isAvailable]
-/// stays false, and the app falls back to the demo login instead
-/// of crashing.
-class AuthService {
-  AuthService({FirebaseAuth? auth, GoogleSignIn? googleSignIn})
-      : _authOverride = auth,
-        _googleOverride = googleSignIn;
+/// Result of creating an account. When the Supabase project has
+/// "Confirm email" on (the default), sign-up returns no session
+/// yet: Supabase emails a 6-digit OTP code and the user must
+/// enter it on the OTP screen ([needsOtp] true). If confirmation
+/// is off, a session comes back immediately and [user] is set.
+class RegisterResult {
+  const RegisterResult({required this.email, this.user});
 
-  final FirebaseAuth? _authOverride;
-  final GoogleSignIn? _googleOverride;
+  final String email;
+  final AppUser? user;
+
+  bool get needsOtp => user == null;
+}
+
+/// Real authentication with Supabase Auth.
+///
+/// - Create account: email + password + name, then a 6-digit
+///   OTP code is emailed and verified with verifyOTP.
+/// - Login: email/password, or Google via Supabase OAuth.
+/// - The Google profile photo comes back in the user metadata
+///   (avatar_url / picture) and is shown in the header circle.
+///
+/// Supabase needs the team's own project URL + anon public key
+/// in lib/config.dart (see docs/SUPABASE-SETUP-AR.md). Until
+/// they are pasted there, [init] does nothing, [isAvailable]
+/// stays false, and the app falls back to the demo login with
+/// an on-screen notice instead of crashing.
+class AuthService {
+  AuthService({String? url, String? anonKey})
+      : _url = url ?? AppConfig.supabaseUrl,
+        _anonKey = anonKey ?? AppConfig.supabaseAnonKey;
+
+  final String _url;
+  final String _anonKey;
   bool _available = false;
 
   bool get isAvailable => _available;
 
-  FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
-  GoogleSignIn get _google => _googleOverride ?? GoogleSignIn();
+  /// True when a URL + anon key are present in the config.
+  bool get isConfigured => _url.startsWith('https://') && _anonKey.isNotEmpty;
 
-  /// Try to start Firebase. Returns true when config exists.
+  GoTrueClient get _auth => Supabase.instance.client.auth;
+
+  /// Start Supabase when configured. Returns true when real
+  /// login is active. Never throws: a bad config just leaves
+  /// the demo-login fallback in place.
   Future<bool> init() async {
+    if (!isConfigured) {
+      _available = false;
+      return false;
+    }
     try {
-      await Firebase.initializeApp();
+      await Supabase.initialize(
+        url: _url,
+        // The anon public key (public by design). Newer SDKs
+        // call this parameter publishableKey; anonKey works in
+        // every supabase_flutter 2.x version.
+        // ignore: deprecated_member_use
+        anonKey: _anonKey,
+      );
       _available = true;
     } catch (_) {
-      // No google-services.json yet: demo login fallback.
       _available = false;
     }
     return _available;
@@ -56,101 +90,147 @@ class AuthService {
     return user == null ? null : _toAppUser(user);
   }
 
-  AppUser _toAppUser(User user) => AppUser(
-        email: user.email ?? '',
-        name: user.displayName,
-        photoUrl: user.photoURL,
-        emailVerified: user.emailVerified,
-      );
+  /// Emits the signed-in user whenever the session changes.
+  /// This is how the Google OAuth deep-link return reaches the
+  /// UI: the browser comes back, Supabase stores the session,
+  /// and this stream fires with the Google user (photo included).
+  Stream<AppUser?> get authChanges {
+    if (!_available) return const Stream.empty();
+    return _auth.onAuthStateChange.map((state) {
+      final user = state.session?.user;
+      return user == null ? null : _toAppUser(user);
+    });
+  }
 
-  /// Create account, set the name, and send the verification
-  /// email. Firebase sends a verification LINK to the inbox
-  /// (a 6-digit code would need a custom backend).
-  Future<AppUser> register({
+  AppUser _toAppUser(User user) {
+    final meta = user.userMetadata ?? const {};
+    // Email sign-up stores full_name (we send it in register).
+    // Google OAuth stores name + avatar_url (and picture).
+    final name = (meta['full_name'] ?? meta['name']) as String?;
+    final photo = (meta['avatar_url'] ?? meta['picture']) as String?;
+    return AppUser(
+      email: user.email ?? '',
+      name: name,
+      photoUrl: (photo == null || photo.isEmpty) ? null : photo,
+      emailVerified: user.emailConfirmedAt != null,
+    );
+  }
+
+  /// Create account. Supabase emails a 6-digit OTP code to the
+  /// address (the email template must contain {{ .Token }},
+  /// see docs/SUPABASE-SETUP-AR.md), then [verifyOtp] finishes
+  /// the sign-up and starts the session.
+  Future<RegisterResult> register({
     required String name,
     required String email,
     required String password,
   }) async {
-    final credential = await _auth.createUserWithEmailAndPassword(
+    final response = await _auth.signUp(
       email: email.trim(),
       password: password,
+      data: {'full_name': name.trim()},
     );
-    final user = credential.user!;
-    await user.updateDisplayName(name.trim());
-    await user.sendEmailVerification();
-    await user.reload();
-    return _toAppUser(_auth.currentUser ?? user);
+    final user = response.user;
+    if (response.session != null && user != null) {
+      // Email confirmation is off in the dashboard: signed in.
+      return RegisterResult(email: email.trim(), user: _toAppUser(user));
+    }
+    return RegisterResult(email: email.trim());
   }
+
+  /// Check the 6-digit code from the email. On success Supabase
+  /// creates the session and the user enters the app.
+  Future<AppUser> verifyOtp({
+    required String email,
+    required String code,
+  }) async {
+    final response = await _auth.verifyOTP(
+      email: email.trim(),
+      token: code.trim(),
+      type: OtpType.signup,
+    );
+    final user = response.user ?? _auth.currentUser;
+    if (user == null) {
+      throw const AuthException('Invalid or expired code. Try again.');
+    }
+    return _toAppUser(user);
+  }
+
+  /// Send a fresh OTP code to the same email.
+  Future<void> resendOtp(String email) =>
+      _auth.resend(type: OtpType.signup, email: email.trim());
 
   Future<AppUser> loginWithEmail({
     required String email,
     required String password,
   }) async {
-    final credential = await _auth.signInWithEmailAndPassword(
+    final response = await _auth.signInWithPassword(
       email: email.trim(),
       password: password,
     );
-    return _toAppUser(credential.user!);
+    return _toAppUser(response.user!);
   }
 
-  /// Google Sign-In, then exchange the Google tokens for a
-  /// Firebase session. Returns null if the user cancels.
-  Future<AppUser?> loginWithGoogle() async {
-    final googleUser = await _google.signIn();
-    if (googleUser == null) return null; // user cancelled
-    final googleAuth = await googleUser.authentication;
-    final credential = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );
-    final result = await _auth.signInWithCredential(credential);
-    return _toAppUser(result.user!);
-  }
-
-  Future<void> resendVerificationEmail() async {
-    await _auth.currentUser?.sendEmailVerification();
-  }
-
-  /// Reload the user from Firebase; true once the email link
-  /// has been clicked.
-  Future<bool> refreshEmailVerified() async {
-    final user = _auth.currentUser;
-    if (user == null) return false;
-    await user.reload();
-    return _auth.currentUser?.emailVerified ?? false;
-  }
+  /// Google sign-in through Supabase OAuth. This opens the
+  /// browser; after picking the Google account it returns to
+  /// the app through [AppConfig.authRedirectUrl] and the
+  /// session arrives on [authChanges]. Returns false when the
+  /// browser could not be opened.
+  Future<bool> loginWithGoogle() => _auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: AppConfig.authRedirectUrl,
+      );
 
   Future<void> sendPasswordReset(String email) =>
-      _auth.sendPasswordResetEmail(email: email.trim());
+      _auth.resetPasswordForEmail(email.trim());
 
   Future<void> signOut() async {
     if (!_available) return;
-    try {
-      await _google.signOut();
-    } catch (_) {
-      // Not signed in with Google; ignore.
-    }
     await _auth.signOut();
   }
 
-  /// Friendly message for the common Firebase error codes.
+  /// True when login failed only because the email was never
+  /// confirmed with the OTP code.
+  static bool isEmailNotConfirmed(Object error) =>
+      error is AuthException &&
+      error.message.toLowerCase().contains('not confirmed');
+
+  /// Friendly message for the common Supabase error texts.
+  /// Returned in English; the screens translate it through
+  /// context.t(...) like every other string.
   static String friendlyError(Object error) {
-    if (error is FirebaseAuthException) {
-      return switch (error.code) {
-        'email-already-in-use' =>
-          'This email already has an account. Sign in instead.',
-        'invalid-email' => 'Enter a valid email address.',
-        'weak-password' => 'Password must be at least 6 characters.',
-        'user-not-found' ||
-        'wrong-password' ||
-        'invalid-credential' =>
-          'Wrong email or password.',
-        'user-disabled' => 'This account has been disabled.',
-        'too-many-requests' => 'Too many attempts. Try again later.',
-        'network-request-failed' =>
-          'No connection. Check the internet and try again.',
-        _ => 'Sign-in failed. Please try again.',
-      };
+    if (error is AuthException) {
+      final message = error.message.toLowerCase();
+      if (message.contains('already registered') ||
+          message.contains('already exists')) {
+        return 'This email already has an account. Sign in instead.';
+      }
+      if (message.contains('invalid login credentials')) {
+        return 'Wrong email or password.';
+      }
+      if (message.contains('not confirmed')) {
+        return 'Confirm your email with the code we sent first.';
+      }
+      if (message.contains('expired') ||
+          (message.contains('invalid') && message.contains('token')) ||
+          message.contains('otp')) {
+        return 'Invalid or expired code. Try again.';
+      }
+      if (message.contains('password')) {
+        return 'Password must be at least 6 characters.';
+      }
+      if (message.contains('valid email') ||
+          message.contains('invalid email')) {
+        return 'Enter a valid email address.';
+      }
+      if (message.contains('rate limit') ||
+          message.contains('too many') ||
+          error.statusCode == '429') {
+        return 'Too many attempts. Try again later.';
+      }
+      if (message.contains('network') || message.contains('socket')) {
+        return 'No connection. Check the internet and try again.';
+      }
     }
     return 'Sign-in failed. Please try again.';
   }

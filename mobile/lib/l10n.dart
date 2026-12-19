@@ -316,25 +316,42 @@ const Map<String, String> arabicStrings = {
       'نظام مبنى الكلية الذكي — مراقبة مباشرة للقاعات والحساسات والطاقة مع التحكم في الأجهزة لجامعة بنها.\n\nمشروع تخرج فريق Top 10.',
   'Create Account': 'إنشاء حساب',
   'Create your account.': 'أنشئ حسابك.',
-  'We will email you a verification link to activate your account.':
-      'هنبعت لك لينك تأكيد على الإيميل لتفعيل حسابك.',
+  'We will email you a 6-digit code to activate your account.':
+      'هنبعت لك كود من 6 أرقام على الإيميل لتفعيل حسابك.',
   'Full name': 'الاسم بالكامل',
   'Your name': 'اسمك',
   'Confirm password': 'تأكيد كلمة المرور',
   'Continue with Google': 'المتابعة بحساب جوجل',
   'New here? Create Account': 'جديد هنا؟ أنشئ حساب',
-  'Demo sign-in: Firebase is not set up yet.':
-      'دخول تجريبي: Firebase لسه ما اتظبطش.',
+  'Demo sign-in: Supabase is not set up yet.':
+      'دخول تجريبي: Supabase لسه ما اتظبطش.',
   'Verify your email': 'أكد إيميلك',
-  'We sent a verification link to': 'بعتنا لينك تأكيد إلى',
-  'Open it, then come back here.': 'افتحه وبعدين ارجع هنا.',
-  'I verified my email': 'أكدت إيميلي',
-  'Resend verification email': 'إعادة إرسال إيميل التأكيد',
-  'Verification email sent again.': 'اتبعت إيميل التأكيد تاني.',
+  'We sent a 6-digit code to': 'بعتنا كود من 6 أرقام إلى',
+  'Enter it below to activate your account.': 'اكتبه تحت لتفعيل حسابك.',
+  'Verify code': 'تأكيد الكود',
+  'Resend code': 'إعادة إرسال الكود',
+  'Code sent again. Check your email.': 'اتبعت الكود تاني، شوف إيميلك.',
   'Enter your email first, then tap Forgot Password.':
       'اكتب إيميلك الأول وبعدين دوس نسيت كلمة المرور.',
   'Password reset email sent. Check your inbox.':
       'اتبعت إيميل استعادة كلمة المرور، شوف صندوق الوارد.',
+  'This email already has an account. Sign in instead.':
+      'الإيميل دا عنده حساب أصلًا، سجل دخول بدل كده.',
+  'Wrong email or password.': 'الإيميل أو كلمة المرور غلط.',
+  'Confirm your email with the code we sent first.':
+      'أكد إيميلك بالكود اللي بعتنا الأول.',
+  'Invalid or expired code. Try again.':
+      'الكود غلط أو انتهت صلاحيته، حاول تاني.',
+  'Password must be at least 6 characters.':
+      'كلمة المرور لازم 6 حروف على الأقل.',
+  'Enter a valid email address.': 'اكتب إيميل صحيح.',
+  'Too many attempts. Try again later.': 'محاولات كتير، حاول بعد شوية.',
+  'No connection. Check the internet and try again.':
+      'مفيش اتصال، اتأكد من النت وحاول تاني.',
+  'Supabase is not set up yet, so real accounts are off. Use the demo sign-in for now.':
+      'Supabase لسه ما اتظبطش، فالحسابات الحقيقية مقفولة. استخدم الدخول التجريبي دلوقتي.',
+  'Supabase is not set up yet, so Google sign-in is off. Use the demo sign-in for now.':
+      'Supabase لسه ما اتظبطش، فالدخول بجوجل مقفول. استخدم الدخول التجريبي دلوقتي.',
 };
 
 const Map<String, String> frenchStrings = {
@@ -540,26 +557,44 @@ const Map<String, String> frenchStrings = {
       'Système de bâtiment universitaire intelligent — surveillance en direct des salles, capteurs et énergie avec contrôle des appareils pour l’Université de Benha.\n\nProjet de fin d’études de l’équipe Top 10.',
   'Create Account': 'Créer un compte',
   'Create your account.': 'Créez votre compte.',
-  'We will email you a verification link to activate your account.':
-      'Nous vous enverrons un lien de vérification par e-mail.',
+  'We will email you a 6-digit code to activate your account.':
+      'Nous vous enverrons un code à 6 chiffres par e-mail.',
   'Full name': 'Nom complet',
   'Your name': 'Votre nom',
   'Confirm password': 'Confirmer le mot de passe',
   'Continue with Google': 'Continuer avec Google',
   'New here? Create Account': 'Nouveau ici ? Créer un compte',
-  'Demo sign-in: Firebase is not set up yet.':
-      'Connexion démo : Firebase non configuré.',
+  'Demo sign-in: Supabase is not set up yet.':
+      'Connexion démo : Supabase non configuré.',
   'Verify your email': 'Vérifiez votre e-mail',
-  'We sent a verification link to':
-      'Nous avons envoyé un lien de vérification à',
-  'Open it, then come back here.': 'Ouvrez-le puis revenez ici.',
-  'I verified my email': 'J’ai vérifié mon e-mail',
-  'Resend verification email': 'Renvoyer l’e-mail de vérification',
-  'Verification email sent again.': 'E-mail de vérification renvoyé.',
+  'We sent a 6-digit code to': 'Nous avons envoyé un code à 6 chiffres à',
+  'Enter it below to activate your account.':
+      'Entrez-le ci-dessous pour activer votre compte.',
+  'Verify code': 'Vérifier le code',
+  'Resend code': 'Renvoyer le code',
+  'Code sent again. Check your email.': 'Code renvoyé. Vérifiez votre e-mail.',
   'Enter your email first, then tap Forgot Password.':
       'Entrez d’abord votre e-mail.',
   'Password reset email sent. Check your inbox.':
       'E-mail de réinitialisation envoyé.',
+  'This email already has an account. Sign in instead.':
+      'Cet e-mail a déjà un compte. Connectez-vous.',
+  'Wrong email or password.': 'E-mail ou mot de passe incorrect.',
+  'Confirm your email with the code we sent first.':
+      'Confirmez d’abord votre e-mail avec le code envoyé.',
+  'Invalid or expired code. Try again.': 'Code invalide ou expiré. Réessayez.',
+  'Password must be at least 6 characters.':
+      'Le mot de passe doit contenir au moins 6 caractères.',
+  'Enter a valid email address.': 'Entrez une adresse e-mail valide.',
+  'Too many attempts. Try again later.':
+      'Trop de tentatives. Réessayez plus tard.',
+  'No connection. Check the internet and try again.':
+      'Pas de connexion. Vérifiez Internet et réessayez.',
+  'Sign-in failed. Please try again.': 'Échec de connexion. Réessayez.',
+  'Supabase is not set up yet, so real accounts are off. Use the demo sign-in for now.':
+      'Supabase non configuré : comptes réels désactivés. Utilisez la démo.',
+  'Supabase is not set up yet, so Google sign-in is off. Use the demo sign-in for now.':
+      'Supabase non configuré : Google désactivé. Utilisez la démo.',
 };
 
 const Map<String, String> germanStrings = {
@@ -764,26 +799,47 @@ const Map<String, String> germanStrings = {
       'Intelligentes Hochschulgebäudesystem — Live-Überwachung von Räumen, Sensoren und Energie mit Gerätesteuerung für die Universität Benha.\n\nAbschlussprojekt von Team Top 10.',
   'Create Account': 'Konto erstellen',
   'Create your account.': 'Erstellen Sie Ihr Konto.',
-  'We will email you a verification link to activate your account.':
-      'Wir senden Ihnen einen Bestätigungslink per E-Mail.',
+  'We will email you a 6-digit code to activate your account.':
+      'Wir senden Ihnen einen 6-stelligen Code per E-Mail.',
   'Full name': 'Vollständiger Name',
   'Your name': 'Ihr Name',
   'Confirm password': 'Passwort bestätigen',
   'Continue with Google': 'Mit Google fortfahren',
   'New here? Create Account': 'Neu hier? Konto erstellen',
-  'Demo sign-in: Firebase is not set up yet.':
-      'Demo-Anmeldung: Firebase noch nicht eingerichtet.',
+  'Demo sign-in: Supabase is not set up yet.':
+      'Demo-Anmeldung: Supabase noch nicht eingerichtet.',
   'Verify your email': 'E-Mail bestätigen',
-  'We sent a verification link to':
-      'Wir haben einen Bestätigungslink gesendet an',
-  'Open it, then come back here.': 'Öffnen Sie ihn und kommen Sie zurück.',
-  'I verified my email': 'E-Mail bestätigt',
-  'Resend verification email': 'Bestätigungs-E-Mail erneut senden',
-  'Verification email sent again.': 'Bestätigungs-E-Mail erneut gesendet.',
+  'We sent a 6-digit code to': 'Wir haben einen 6-stelligen Code gesendet an',
+  'Enter it below to activate your account.':
+      'Geben Sie ihn unten ein, um Ihr Konto zu aktivieren.',
+  'Verify code': 'Code bestätigen',
+  'Resend code': 'Code erneut senden',
+  'Code sent again. Check your email.':
+      'Code erneut gesendet. Prüfen Sie Ihre E-Mail.',
   'Enter your email first, then tap Forgot Password.':
       'Geben Sie zuerst Ihre E-Mail ein.',
   'Password reset email sent. Check your inbox.':
       'E-Mail zum Zurücksetzen gesendet.',
+  'This email already has an account. Sign in instead.':
+      'Diese E-Mail hat bereits ein Konto. Melden Sie sich an.',
+  'Wrong email or password.': 'Falsche E-Mail oder falsches Passwort.',
+  'Confirm your email with the code we sent first.':
+      'Bestätigen Sie zuerst Ihre E-Mail mit dem gesendeten Code.',
+  'Invalid or expired code. Try again.':
+      'Ungültiger oder abgelaufener Code. Erneut versuchen.',
+  'Password must be at least 6 characters.':
+      'Das Passwort muss mindestens 6 Zeichen lang sein.',
+  'Enter a valid email address.': 'Geben Sie eine gültige E-Mail-Adresse ein.',
+  'Too many attempts. Try again later.':
+      'Zu viele Versuche. Später erneut versuchen.',
+  'No connection. Check the internet and try again.':
+      'Keine Verbindung. Prüfen Sie das Internet und versuchen Sie es erneut.',
+  'Sign-in failed. Please try again.':
+      'Anmeldung fehlgeschlagen. Erneut versuchen.',
+  'Supabase is not set up yet, so real accounts are off. Use the demo sign-in for now.':
+      'Supabase nicht eingerichtet: echte Konten aus. Demo-Anmeldung nutzen.',
+  'Supabase is not set up yet, so Google sign-in is off. Use the demo sign-in for now.':
+      'Supabase nicht eingerichtet: Google-Anmeldung aus. Demo-Anmeldung nutzen.',
 };
 
 const Map<String, String> spanishStrings = {
@@ -985,25 +1041,46 @@ const Map<String, String> spanishStrings = {
       'Sistema inteligente de edificio universitario — monitoreo en vivo de salas, sensores y energía con control de dispositivos para la Universidad de Benha.\n\nProyecto de graduación del equipo Top 10.',
   'Create Account': 'Crear cuenta',
   'Create your account.': 'Crea tu cuenta.',
-  'We will email you a verification link to activate your account.':
-      'Te enviaremos un enlace de verificación por correo.',
+  'We will email you a 6-digit code to activate your account.':
+      'Te enviaremos un código de 6 dígitos por correo.',
   'Full name': 'Nombre completo',
   'Your name': 'Tu nombre',
   'Confirm password': 'Confirmar contraseña',
   'Continue with Google': 'Continuar con Google',
   'New here? Create Account': '¿Nuevo aquí? Crear cuenta',
-  'Demo sign-in: Firebase is not set up yet.':
-      'Inicio demo: Firebase aún no configurado.',
+  'Demo sign-in: Supabase is not set up yet.':
+      'Inicio demo: Supabase aún no configurado.',
   'Verify your email': 'Verifica tu correo',
-  'We sent a verification link to': 'Enviamos un enlace de verificación a',
-  'Open it, then come back here.': 'Ábrelo y vuelve aquí.',
-  'I verified my email': 'Ya verifiqué mi correo',
-  'Resend verification email': 'Reenviar correo de verificación',
-  'Verification email sent again.': 'Correo de verificación reenviado.',
+  'We sent a 6-digit code to': 'Enviamos un código de 6 dígitos a',
+  'Enter it below to activate your account.':
+      'Escríbelo abajo para activar tu cuenta.',
+  'Verify code': 'Verificar código',
+  'Resend code': 'Reenviar código',
+  'Code sent again. Check your email.': 'Código reenviado. Revisa tu correo.',
   'Enter your email first, then tap Forgot Password.':
       'Escribe primero tu correo.',
   'Password reset email sent. Check your inbox.':
       'Correo de restablecimiento enviado.',
+  'This email already has an account. Sign in instead.':
+      'Este correo ya tiene una cuenta. Inicia sesión.',
+  'Wrong email or password.': 'Correo o contraseña incorrectos.',
+  'Confirm your email with the code we sent first.':
+      'Confirma primero tu correo con el código enviado.',
+  'Invalid or expired code. Try again.':
+      'Código inválido o vencido. Inténtalo de nuevo.',
+  'Password must be at least 6 characters.':
+      'La contraseña debe tener al menos 6 caracteres.',
+  'Enter a valid email address.': 'Escribe un correo válido.',
+  'Too many attempts. Try again later.':
+      'Demasiados intentos. Inténtalo más tarde.',
+  'No connection. Check the internet and try again.':
+      'Sin conexión. Revisa Internet e inténtalo de nuevo.',
+  'Sign-in failed. Please try again.':
+      'Inicio de sesión fallido. Inténtalo de nuevo.',
+  'Supabase is not set up yet, so real accounts are off. Use the demo sign-in for now.':
+      'Supabase no configurado: cuentas reales desactivadas. Usa la demo.',
+  'Supabase is not set up yet, so Google sign-in is off. Use the demo sign-in for now.':
+      'Supabase no configurado: Google desactivado. Usa la demo.',
 };
 
 const Map<String, String> turkishStrings = {
@@ -1203,23 +1280,44 @@ const Map<String, String> turkishStrings = {
       'Akıllı Üniversite Bina Sistemi — Benha Üniversitesi için cihaz kontrolüyle canlı oda, sensör ve enerji izleme.\n\nTop 10 ekibinin mezuniyet projesi.',
   'Create Account': 'Hesap oluştur',
   'Create your account.': 'Hesabınızı oluşturun.',
-  'We will email you a verification link to activate your account.':
-      'Hesabınızı etkinleştirmek için e-postayla doğrulama bağlantısı göndereceğiz.',
+  'We will email you a 6-digit code to activate your account.':
+      'Hesabınızı etkinleştirmek için e-postayla 6 haneli kod göndereceğiz.',
   'Full name': 'Ad soyad',
   'Your name': 'Adınız',
   'Confirm password': 'Şifreyi onaylayın',
   'Continue with Google': 'Google ile devam et',
   'New here? Create Account': 'Yeni misiniz? Hesap oluştur',
-  'Demo sign-in: Firebase is not set up yet.':
-      'Demo giriş: Firebase henüz kurulmadı.',
+  'Demo sign-in: Supabase is not set up yet.':
+      'Demo giriş: Supabase henüz kurulmadı.',
   'Verify your email': 'E-postanızı doğrulayın',
-  'We sent a verification link to': 'Doğrulama bağlantısı gönderdik:',
-  'Open it, then come back here.': 'Açın ve buraya geri dönün.',
-  'I verified my email': 'E-postamı doğruladım',
-  'Resend verification email': 'Doğrulama e-postasını tekrar gönder',
-  'Verification email sent again.': 'Doğrulama e-postası tekrar gönderildi.',
+  'We sent a 6-digit code to': '6 haneli kod gönderdik:',
+  'Enter it below to activate your account.':
+      'Hesabınızı etkinleştirmek için aşağıya yazın.',
+  'Verify code': 'Kodu doğrula',
+  'Resend code': 'Kodu tekrar gönder',
+  'Code sent again. Check your email.':
+      'Kod tekrar gönderildi. E-postanızı kontrol edin.',
   'Enter your email first, then tap Forgot Password.':
       'Önce e-postanızı yazın.',
   'Password reset email sent. Check your inbox.':
       'Şifre sıfırlama e-postası gönderildi.',
+  'This email already has an account. Sign in instead.':
+      'Bu e-postanın zaten hesabı var. Giriş yapın.',
+  'Wrong email or password.': 'E-posta veya şifre yanlış.',
+  'Confirm your email with the code we sent first.':
+      'Önce gönderdiğimiz kodla e-postanızı doğrulayın.',
+  'Invalid or expired code. Try again.':
+      'Kod geçersiz veya süresi dolmuş. Tekrar deneyin.',
+  'Password must be at least 6 characters.':
+      'Şifre en az 6 karakter olmalıdır.',
+  'Enter a valid email address.': 'Geçerli bir e-posta yazın.',
+  'Too many attempts. Try again later.':
+      'Çok fazla deneme. Daha sonra tekrar deneyin.',
+  'No connection. Check the internet and try again.':
+      'Bağlantı yok. İnterneti kontrol edip tekrar deneyin.',
+  'Sign-in failed. Please try again.': 'Giriş başarısız. Tekrar deneyin.',
+  'Supabase is not set up yet, so real accounts are off. Use the demo sign-in for now.':
+      'Supabase kurulmadı: gerçek hesaplar kapalı. Demo girişi kullanın.',
+  'Supabase is not set up yet, so Google sign-in is off. Use the demo sign-in for now.':
+      'Supabase kurulmadı: Google girişi kapalı. Demo girişi kullanın.',
 };

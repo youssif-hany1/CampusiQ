@@ -31,11 +31,10 @@ dependencies:
   shared_preferences: ^2.5.6
   image_picker: ^1.2.4
   path_provider: ^2.1.7
-  # Real authentication: Firebase Auth + Google Sign-In.
-  # App falls back to demo login until google-services.json is added.
-  firebase_core: ^3.8.0
-  firebase_auth: ^5.3.3
-  google_sign_in: ^6.2.2
+  # Real authentication: Supabase Auth (email OTP code +
+  # Google OAuth). App falls back to demo login until the
+  # Supabase URL + anon key are pasted into lib/config.dart.
+  supabase_flutter: ^2.9.0
 
 dev_dependencies:
   flutter_test:

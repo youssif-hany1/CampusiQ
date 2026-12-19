@@ -1,5 +1,7 @@
 plugins {
     id("com.android.application")
+    // Real login is Supabase (lib/config.dart) — no
+    // google-services.json or Firebase plugin needed.
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }

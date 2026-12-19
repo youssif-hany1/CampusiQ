@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,6 +30,16 @@ class Validators {
     return null;
   }
 
+  /// The 6-digit code Supabase emails on sign-up.
+  static String? otp(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Enter the 6-digit code';
+    if (!RegExp(r'^\d{6}$').hasMatch(v)) {
+      return 'The code is 6 digits';
+    }
+    return null;
+  }
+
   static String? required(String? value, String label) =>
       (value == null || value.trim().isEmpty) ? '$label is required' : null;
 }
@@ -39,9 +51,9 @@ enum AuthStatus {
   signedIn,
   error,
 
-  /// Account created / signed in, but the email verification
-  /// link has not been clicked yet.
-  needsVerification,
+  /// Account created, but the 6-digit OTP code from the email
+  /// has not been entered yet.
+  needsOtpVerification,
 }
 
 class AuthState extends Equatable {
@@ -52,7 +64,7 @@ class AuthState extends Equatable {
     this.role = 'System Administrator',
     this.errorMessage,
     this.photoUrl,
-    this.firebaseAvailable = false,
+    this.supabaseAvailable = false,
   });
 
   final AuthStatus status;
@@ -64,9 +76,9 @@ class AuthState extends Equatable {
   /// Google account photo, when signed in with Google.
   final String? photoUrl;
 
-  /// True when Firebase config exists and real login is active;
+  /// True when Supabase config exists and real login is active;
   /// false means the demo-login fallback is in use.
-  final bool firebaseAvailable;
+  final bool supabaseAvailable;
 
   bool get isSignedIn => status == AuthStatus.signedIn;
 
@@ -77,7 +89,7 @@ class AuthState extends Equatable {
     String? role,
     String? errorMessage,
     String? photoUrl,
-    bool? firebaseAvailable,
+    bool? supabaseAvailable,
   }) =>
       AuthState(
         status: status ?? this.status,
@@ -86,12 +98,12 @@ class AuthState extends Equatable {
         role: role ?? this.role,
         errorMessage: errorMessage,
         photoUrl: photoUrl ?? this.photoUrl,
-        firebaseAvailable: firebaseAvailable ?? this.firebaseAvailable,
+        supabaseAvailable: supabaseAvailable ?? this.supabaseAvailable,
       );
 
   @override
   List<Object?> get props =>
-      [status, email, name, role, errorMessage, photoUrl, firebaseAvailable];
+      [status, email, name, role, errorMessage, photoUrl, supabaseAvailable];
 }
 
 /// Authentication Cubit (BLoC pattern, course requirement).
@@ -102,20 +114,38 @@ class AuthCubit extends Cubit<AuthState> {
       {DataMode Function()? modeProvider, AuthService? authService})
       : _modeProvider = modeProvider ?? (() => AppConfig.mode),
         _authService = authService ?? AuthService(),
-        super(const AuthState());
+        super(const AuthState()) {
+    // Google sign-in returns through a deep link; when the
+    // Supabase session appears, this moves the app inside.
+    _authSubscription = _authService.authChanges.listen((user) {
+      if (user != null && state.status != AuthStatus.signedIn) {
+        _storage.saveSession(email: user.email, remember: true);
+        emit(_stateForUser(user));
+      }
+    });
+  }
+
+  StreamSubscription<AppUser?>? _authSubscription;
+
+  @override
+  Future<void> close() {
+    _authSubscription?.cancel();
+    return super.close();
+  }
 
   final StorageService _storage;
   final ApiService _api;
   final AuthService _authService;
 
-  bool get firebaseAvailable => _authService.isAvailable;
+  bool get supabaseAvailable => _authService.isAvailable;
 
   /// Current data mode from Settings, so switching to api mode in
   /// the drawer also switches login to the real backend.
   final DataMode Function() _modeProvider;
 
   void restoreSession() {
-    // Real Firebase session survives app restarts on its own.
+    // Real Supabase session survives app restarts on its own
+    // (the SDK stores it on the phone).
     final user = _authService.currentUser;
     if (user != null) {
       emit(_stateForUser(user));
@@ -126,21 +156,19 @@ class AuthCubit extends Cubit<AuthState> {
     } else {
       emit(AuthState(
         status: AuthStatus.signedOut,
-        firebaseAvailable: _authService.isAvailable,
+        supabaseAvailable: _authService.isAvailable,
       ));
     }
   }
 
   AuthState _stateForUser(AppUser user) => AuthState(
-        status: user.emailVerified
-            ? AuthStatus.signedIn
-            : AuthStatus.needsVerification,
+        status: AuthStatus.signedIn,
         email: user.email,
         name: (user.name == null || user.name!.isEmpty)
             ? 'Administrator'
             : user.name!,
         photoUrl: user.photoUrl,
-        firebaseAvailable: true,
+        supabaseAvailable: true,
       );
 
   Future<void> login({
@@ -186,6 +214,21 @@ class AuthCubit extends Cubit<AuthState> {
         role: role,
       ));
     } catch (e) {
+      if (_authService.isAvailable && AuthService.isEmailNotConfirmed(e)) {
+        // Account exists but the OTP code was never entered:
+        // send a fresh code and show the OTP screen.
+        try {
+          await _authService.resendOtp(email);
+        } catch (_) {
+          // The OTP screen has its own resend button.
+        }
+        emit(AuthState(
+          status: AuthStatus.needsOtpVerification,
+          email: email.trim(),
+          supabaseAvailable: true,
+        ));
+        return;
+      }
       emit(state.copyWith(
         status: AuthStatus.error,
         errorMessage: _authService.isAvailable
@@ -197,8 +240,9 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// Create a real account (Firebase). Sends the verification
-  /// email link; the user lands on the verify screen.
+  /// Create a real account (Supabase). Supabase emails a
+  /// 6-digit OTP code; the user lands on the OTP screen and
+  /// enters the code to finish and enter the app.
   Future<void> register({
     required String name,
     required String email,
@@ -207,20 +251,31 @@ class AuthCubit extends Cubit<AuthState> {
     if (!_authService.isAvailable) {
       emit(state.copyWith(
         status: AuthStatus.error,
-        errorMessage: 'Firebase is not set up yet, so real accounts are off. '
+        errorMessage: 'Supabase is not set up yet, so real accounts are off. '
             'Use the demo sign-in for now.',
       ));
       return;
     }
     emit(state.copyWith(status: AuthStatus.signingIn));
     try {
-      final user = await _authService.register(
+      final result = await _authService.register(
         name: name,
         email: email,
         password: password,
       );
-      await _storage.saveSession(email: user.email, remember: true);
-      emit(_stateForUser(user));
+      final user = result.user;
+      if (user != null) {
+        // Email confirmation off in the dashboard: straight in.
+        await _storage.saveSession(email: user.email, remember: true);
+        emit(_stateForUser(user));
+      } else {
+        emit(AuthState(
+          status: AuthStatus.needsOtpVerification,
+          email: result.email,
+          name: name.trim().isEmpty ? 'Administrator' : name.trim(),
+          supabaseAvailable: true,
+        ));
+      }
     } catch (e) {
       emit(state.copyWith(
         status: AuthStatus.error,
@@ -229,59 +284,74 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// Check the 6-digit code typed on the OTP screen.
+  Future<void> verifyOtp(String code) async {
+    if (!_authService.isAvailable) return;
+    final email = state.email ?? '';
+    emit(state.copyWith(status: AuthStatus.signingIn));
+    try {
+      final user = await _authService.verifyOtp(email: email, code: code);
+      await _storage.saveSession(email: user.email, remember: true);
+      emit(_stateForUser(user));
+    } catch (e) {
+      // Stay on the OTP screen so the code can be retyped.
+      emit(state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: AuthService.friendlyError(e),
+      ));
+      emit(state.copyWith(status: AuthStatus.needsOtpVerification));
+    }
+  }
+
+  /// Send a fresh OTP code. Returns true when it was sent.
+  Future<bool> resendOtp() async {
+    if (!_authService.isAvailable) return false;
+    try {
+      await _authService.resendOtp(state.email ?? '');
+      return true;
+    } catch (e) {
+      emit(state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: AuthService.friendlyError(e),
+      ));
+      emit(state.copyWith(status: AuthStatus.needsOtpVerification));
+      return false;
+    }
+  }
+
+  /// Google sign-in through Supabase OAuth: opens the browser,
+  /// and the session (with the Google photo) arrives through
+  /// the authChanges listener in the constructor when the
+  /// deep link returns to the app.
   Future<void> loginWithGoogle() async {
     if (!_authService.isAvailable) {
       emit(state.copyWith(
         status: AuthStatus.error,
-        errorMessage: 'Firebase is not set up yet, so Google sign-in is off. '
+        errorMessage: 'Supabase is not set up yet, so Google sign-in is off. '
             'Use the demo sign-in for now.',
       ));
       return;
     }
     emit(state.copyWith(status: AuthStatus.signingIn));
     try {
-      final user = await _authService.loginWithGoogle();
-      if (user == null) {
-        // Cancelled the Google picker: back to signed out.
-        emit(state.copyWith(status: AuthStatus.signedOut));
-        return;
+      final opened = await _authService.loginWithGoogle();
+      if (!opened) {
+        emit(state.copyWith(
+          status: AuthStatus.error,
+          errorMessage: 'Sign-in failed. Please try again.',
+        ));
       }
-      await _storage.saveSession(email: user.email, remember: true);
-      emit(_stateForUser(user));
+      if (opened) {
+        // Back to signedOut so cancelling in the browser does
+        // not leave a stuck spinner; when the deep link
+        // returns, authChanges moves the app inside.
+        emit(state.copyWith(status: AuthStatus.signedOut));
+      }
     } catch (e) {
       emit(state.copyWith(
         status: AuthStatus.error,
         errorMessage: AuthService.friendlyError(e),
       ));
-    }
-  }
-
-  Future<void> resendVerification() async {
-    try {
-      await _authService.resendVerificationEmail();
-    } catch (e) {
-      emit(state.copyWith(
-        status: AuthStatus.error,
-        errorMessage: AuthService.friendlyError(e),
-      ));
-    }
-  }
-
-  /// Called from the verify screen after the user clicks the
-  /// link in the email.
-  Future<void> checkEmailVerified() async {
-    final verified = await _authService.refreshEmailVerified();
-    final user = _authService.currentUser;
-    if (verified && user != null) {
-      emit(_stateForUser(user));
-    } else {
-      emit(state.copyWith(
-        status: AuthStatus.error,
-        errorMessage:
-            'Email not verified yet. Open the link we sent, then try again.',
-      ));
-      // Stay on the verify screen.
-      emit(state.copyWith(status: AuthStatus.needsVerification));
     }
   }
 
@@ -300,7 +370,7 @@ class AuthCubit extends Cubit<AuthState> {
     await _storage.clearSession();
     emit(AuthState(
       status: AuthStatus.signedOut,
-      firebaseAvailable: _authService.isAvailable,
+      supabaseAvailable: _authService.isAvailable,
     ));
   }
 }

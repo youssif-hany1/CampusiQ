@@ -142,7 +142,7 @@ class _CampusIqAppState extends State<CampusIqApp> {
                         body: Center(child: CircularProgressIndicator()),
                       ),
                     AuthStatus.signedIn => const AppShell(),
-                    AuthStatus.needsVerification => const VerifyEmailPage(),
+                    AuthStatus.needsOtpVerification => const VerifyEmailPage(),
                     _ => const LoginPage(),
                   };
                 },

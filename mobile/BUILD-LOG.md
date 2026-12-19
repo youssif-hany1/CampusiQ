@@ -227,3 +227,87 @@ verification results, honest gaps.
 - Verified lab-only: flutter analyze 0 errors/warnings,
   flutter test 38/38 (5 new in test/sections_gaps_test.dart;
   suite also includes parallel auth work). Not yet on phone.
+
+## Real login v2: Supabase email OTP (19 Dec 2026)
+- Correction: Youssif asked for an OTP code by email
+  ("يبعتلي otp ع الايميل") + real login page. The Firebase
+  build sent a verification LINK, not a code, so Firebase
+  Auth is replaced by Supabase Auth. Web app untouched.
+- Deps: firebase_core / firebase_auth / google_sign_in
+  REMOVED; supabase_flutter ^2.9.0 added (resolved 2.18.5).
+  Gradle google-services plugin wiring removed from
+  android/settings.gradle.kts + android/app/build.gradle.kts;
+  no google-services.json needed anymore.
+- lib/config.dart: supabaseUrl + supabaseAnonKey placeholders
+  (empty by default) + authRedirectUrl
+  edu.banha.campusiq://login-callback/. Empty config = demo
+  login fallback with on-screen notice, no crash (same as
+  before, notice now says Supabase).
+- lib/services/auth_service.dart rewritten on Supabase:
+  signUp with full_name metadata -> OTP screen -> verifyOTP
+  (OtpType.signup); resend via auth.resend; signInWithPassword;
+  Google via signInWithOAuth(google, redirectTo deep link),
+  session arrives on onAuthStateChange; resetPasswordForEmail;
+  signOut. Avatar photo from user metadata avatar_url/picture
+  (Google), AD initials fallback via existing UserAvatar in
+  header/drawer/profile. Session persists via the SDK.
+- AuthCubit: firebaseAvailable -> supabaseAvailable,
+  needsVerification -> needsOtpVerification, verifyOtp /
+  resendOtp added, unconfirmed-email login resends a code and
+  opens the OTP screen, authChanges listener completes Google
+  sign-in (cancelling in the browser cannot stick the spinner).
+- verify_email_page.dart is now the 6-digit OTP screen (same
+  file name so the GitHub snapshot, which cannot delete
+  files, does not leave a stale broken copy): digits-only
+  field, Validators.otp, 30 s resend cooldown, sign out.
+- AndroidManifest: VIEW/BROWSABLE intent-filter for
+  edu.banha.campusiq://login-callback (Google return).
+- l10n: OTP + auth error strings in ar/fr/de/es/tr; error
+  snackbars now go through context.t(...).
+- docs/SUPABASE-SETUP-AR.md added (Arabic, beginner steps:
+  create project, URL + anon public key, never service_role,
+  enable Email + Confirm email, CRITICAL edit Confirm signup
+  template to include {{ .Token }}, Google provider + Google
+  Cloud OAuth client + redirect URL, rebuild + test).
+  docs/FIREBASE-SETUP-AR.md deleted locally (was never pushed
+  to GitHub). README auth section updated.
+- Verified lab-only: flutter pub get --offline OK (pub.dev
+  tunnel blocked in this sandbox; packages seeded into the
+  local pub cache from pub.dev archives, same versions pub
+  would fetch), flutter analyze 0 errors / 0 warnings
+  (154 info, mostly new-Flutter material deprecations),
+  flutter test 45/45 (was 38; auth test file rewritten:
+  fallback, config detection, friendlyError mapping, OTP
+  validator, OTP screen validation, avatar photo vs AD).
+- Honest gaps: real OTP email + Google photo flow UNTESTED
+  until Youssif creates the Supabase project, pastes URL +
+  anon key, edits the email template to {{ .Token }}, and
+  tests on his phone. No credentials in the repo.
+- Unchanged blocker: assets/fonts + assets/images binaries
+  are NOT on GitHub; GitHub Actions build fails until he
+  uploads mobile/assets manually. Zip includes them.
+
+## Supabase project wired (19 Dec 2026)
+- Youssif created Supabase project CampusIQ and provided the
+  Project URL + publishable key (public by design; no secret
+  key involved). Wired into lib/config.dart supabaseUrl /
+  supabaseAnonKey; demo-login fallback now inactive when the
+  service initializes.
+- Endpoint verification (no user created): GET
+  /auth/v1/health -> HTTP 200 GoTrue v2.200.0; GET
+  /auth/v1/settings with publishable key -> HTTP 200,
+  email provider enabled, mailer_autoconfirm=false (email
+  confirmation required, so OTP flow applies), Google
+  provider still disabled in dashboard.
+- Test updated: default AuthService config is now wired
+  (isConfigured true, unavailable before init).
+- Verified: flutter analyze 0 errors / 0 warnings (154 info
+  deprecations on this SDK), flutter test 45/45 passed.
+- Remaining dashboard steps for Youssif: paste OTP template
+  containing {{ .Token }} in Authentication > Email
+  Templates > Confirm signup; enable Google provider (with
+  redirect URL) if Google login is wanted. Real OTP email
+  still untested until he creates an account on his phone.
+- Assets binary limitation unchanged: logo/font binaries in
+  zip only, not on GitHub; Actions build needs manual
+  mobile/assets upload.
