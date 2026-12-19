@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
@@ -125,12 +127,22 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await _auth.signUp(
-      email: email.trim(),
-      password: password,
-      data: {'full_name': name.trim()},
-    );
+    final response = await _auth
+        .signUp(
+          email: email.trim(),
+          password: password,
+          data: {'full_name': name.trim()},
+        )
+        .timeout(const Duration(seconds: 25));
     final user = response.user;
+    // Supabase hides whether an email is already registered by
+    // returning a user with no identities and sending no email.
+    // Surface that instead of waiting for a code that never comes.
+    if (response.session == null &&
+        user != null &&
+        (user.identities == null || user.identities!.isEmpty)) {
+      throw const AuthException('User already registered');
+    }
     if (response.session != null && user != null) {
       // Email confirmation is off in the dashboard: signed in.
       return RegisterResult(email: email.trim(), user: _toAppUser(user));
@@ -144,11 +156,13 @@ class AuthService {
     required String email,
     required String code,
   }) async {
-    final response = await _auth.verifyOTP(
-      email: email.trim(),
-      token: code.trim(),
-      type: OtpType.signup,
-    );
+    final response = await _auth
+        .verifyOTP(
+          email: email.trim(),
+          token: code.trim(),
+          type: OtpType.signup,
+        )
+        .timeout(const Duration(seconds: 25));
     final user = response.user ?? _auth.currentUser;
     if (user == null) {
       throw const AuthException('Invalid or expired code. Try again.');
@@ -157,8 +171,9 @@ class AuthService {
   }
 
   /// Send a fresh OTP code to the same email.
-  Future<void> resendOtp(String email) =>
-      _auth.resend(type: OtpType.signup, email: email.trim());
+  Future<void> resendOtp(String email) => _auth
+      .resend(type: OtpType.signup, email: email.trim())
+      .timeout(const Duration(seconds: 25));
 
   Future<AppUser> loginWithEmail({
     required String email,
@@ -231,6 +246,12 @@ class AuthService {
       if (message.contains('network') || message.contains('socket')) {
         return 'No connection. Check the internet and try again.';
       }
+      if (message.contains('sending') && message.contains('email')) {
+        return 'Could not send the code email. Try again in a minute.';
+      }
+    }
+    if (error is TimeoutException) {
+      return 'No connection. Check the internet and try again.';
     }
     return 'Sign-in failed. Please try again.';
   }

@@ -128,7 +128,8 @@ void main() {
       );
       expect(find.text('Verify your email'), findsOneWidget);
       expect(find.text('Verify code'), findsOneWidget);
-      expect(find.text('Resend code'), findsOneWidget);
+      // Resend starts on its 30-second countdown.
+      expect(find.textContaining('Resend code ('), findsOneWidget);
 
       // Empty code: validation error, no submit.
       await tester.tap(find.text('Verify code'));

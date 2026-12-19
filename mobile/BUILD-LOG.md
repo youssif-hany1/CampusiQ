@@ -311,3 +311,70 @@ verification results, honest gaps.
 - Assets binary limitation unchanged: logo/font binaries in
   zip only, not on GitHub; Actions build needs manual
   mobile/assets upload.
+
+- 19 Dec 2026: binary PNG/font assets cannot upload via connector (UTF-8 only, PNG corrupted then deleted c8617a7). Logo converted to text SVG asset mobile/assets/images/campusiq_logo.svg via flutter_svg, custom font declaration removed (fallback font), pushed 4c84357. Tests 45/45, analyze 0 errors. Actions build no longer blocked by assets.
+
+## Release run #7 failure diagnosis (19 Dec 2026, evening)
+- Run 50504783588 at c8617a7: job build-release failed ONLY at
+  step "Build release APK (arm64)" after 36 s (15:27:12-15:27:48Z);
+  checkout/java/flutter/scaffold/pub get all succeeded. Logs
+  download needs auth (public API 403), annotations only say
+  exit code 1.
+- Same commit c8617a7: debug workflow run #12 (50504711299)
+  SUCCEEDED incl. analyze + tests + debug APK (build 4m27s).
+  So Dart code, pub resolution, assets (SVG), and debug Gradle
+  build are fine; failure is release-specific and early.
+- Last release success was run #6 at ffa6a55 (before
+  shared_preferences/image_picker/supabase_flutter/flutter_svg).
+- Local reproduction blocked: sandbox proxy prevents Gradle
+  wrapper download (SSL tunnel 403), same known limitation.
+  Local flutter create + pub get --offline OK; repo file sizes
+  match local (no missing/stale lib file).
+- Next: diagnostic workflow change so the release build prints
+  its error tail as ::error:: annotations (readable via public
+  API), push triggers release workflow (path filter), then fix
+  the actual cause. No blind rebuilds.
+- Precedent: release run #4 failed at the same step after 46 s
+  at ce8a778, then run #5 at the SAME commit succeeded. Run #7's
+  36 s early failure matches that transient signature (Gradle/
+  SDK/Maven download phase), not a deterministic code error.
+- Local checks on repo-equivalent copy (/tmp/ci/mobile, SVG only,
+  no PNG/fonts): flutter create OK (does not overwrite repo
+  android gradle/manifest), pub get --offline OK, analyze
+  0 errors (154 info), flutter test 45/45, flutter build bundle
+  --release OK incl. campusiq_logo.svg asset. Full APK build
+  still blocked locally by proxy (Gradle wrapper download).
+- Attempted diagnostic workflow push (surface error tail as
+  ::error:: annotation; prepared at
+  ~/workspace/projects/campusiq-repo/.github/workflows/
+  build-campusiq-release.yml): GitHub write DENIED in this
+  background session (policy_denied). Not retried via another
+  route. Parent/Youssif: either re-run Release APK (likely
+  transient, cf. #4->#5) or push the diagnostic workflow from
+  main chat, which auto-triggers release and exposes the error
+  via annotations if it fails again.
+
+## 2026-12-19 release lint fix
+- Root cause from Youssif's screenshot: assembleRelease failed at
+  ':image_picker_android:lintVitalAnalyzeRelease', lint bug
+  'java.lang.Object java.util.List.removeLast()' (JDK mismatch).
+- Fix: android { lint { checkReleaseBuilds = false } } in
+  android/app/build.gradle.kts. Minimal, no workflow edit.
+- Local: analyze 0 errors (154 info), test 45/45.
+
+## 2026-12-19 Create Account button appeared dead (OTP hidden)
+- Root cause: CreateAccountPage is pushed on top of LoginPage,
+  while app.dart swaps the root home to VerifyEmailPage when
+  status becomes needsOtpVerification. The OTP screen opened
+  UNDER the pushed Create Account route, so tapping the button
+  looked like nothing happened (spinner, then back to the form).
+- Fix: CreateAccountPage listens for needsOtpVerification /
+  signedIn and popUntil first route, revealing the OTP screen
+  (6-digit field, Verify button). Resend countdown now starts
+  at 30s when the OTP screen opens. Keyboard unfocus on submit.
+- Hardening: 25s timeouts on signUp/verifyOTP/resend with a
+  clear no-connection message; already-registered emails (empty
+  identities, no email sent) now error visibly; SMTP send
+  failures map to a clear message.
+- New widget test reproduces the pushed-route setup and asserts
+  the OTP screen becomes visible. analyze 0 errors, test 46/46.

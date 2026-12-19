@@ -24,10 +24,18 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   final _formKey = GlobalKey<FormState>();
   final _code = TextEditingController();
 
-  // Resend cooldown so the button cannot spam emails.
+  // Resend cooldown so the button cannot spam emails. It starts
+  // counting as soon as the screen opens, because a code was
+  // just sent to get here.
   static const _cooldownSeconds = 30;
-  int _cooldown = 0;
+  int _cooldown = _cooldownSeconds;
   Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _beginCountdown();
+  }
 
   @override
   void dispose() {
@@ -38,6 +46,10 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
 
   void _startCooldown() {
     setState(() => _cooldown = _cooldownSeconds);
+    _beginCountdown();
+  }
+
+  void _beginCountdown() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {

@@ -35,6 +35,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   }
 
   void _submit() {
+    FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     context.read<AuthCubit>().register(
           name: _name.text,
@@ -53,13 +54,28 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         title: Text(context.t('Create Account')),
       ),
       body: BlocListener<AuthCubit, AuthState>(
-        listenWhen: (a, b) => b.status == AuthStatus.error,
+        listenWhen: (a, b) =>
+            a.status != b.status &&
+            (b.status == AuthStatus.error ||
+                b.status == AuthStatus.needsOtpVerification ||
+                b.status == AuthStatus.signedIn),
         listener: (context, state) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.t(state.errorMessage ?? 'Sign-up failed')),
-            backgroundColor: AppColors.red,
-            behavior: SnackBarBehavior.floating,
-          ));
+          if (state.status == AuthStatus.error) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content:
+                  Text(context.t(state.errorMessage ?? 'Sign-up failed')),
+              backgroundColor: AppColors.red,
+              behavior: SnackBarBehavior.floating,
+            ));
+            return;
+          }
+          // This page was pushed on top of the login page, while
+          // the root widget swaps its home to the OTP screen (or
+          // the app shell) underneath. Pop back to the first
+          // route so that new home becomes visible; without this
+          // the button looks like it did nothing.
+          FocusScope.of(context).unfocus();
+          Navigator.of(context).popUntil((route) => route.isFirst);
         },
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
