@@ -15,6 +15,7 @@ class AppSettings {
     this.notifications = true,
     this.compactDensity = false,
     this.reduceMotion = false,
+    this.language = 'en',
   });
 
   /// demo (simulation) / live (MQTT prototype) / api (REST backend).
@@ -40,6 +41,10 @@ class AppSettings {
   /// Turn off drawer and page animations.
   final bool reduceMotion;
 
+  /// UI language: en (default), ar, fr, de, es, tr. Direction
+  /// follows the language (Arabic RTL, others LTR).
+  final String language;
+
   Duration get refreshInterval => Duration(seconds: refreshSeconds);
 
   /// True once real broker values replace the config placeholders.
@@ -59,6 +64,7 @@ class AppSettings {
     bool? notifications,
     bool? compactDensity,
     bool? reduceMotion,
+    String? language,
   }) =>
       AppSettings(
         mode: mode ?? this.mode,
@@ -70,6 +76,7 @@ class AppSettings {
         notifications: notifications ?? this.notifications,
         compactDensity: compactDensity ?? this.compactDensity,
         reduceMotion: reduceMotion ?? this.reduceMotion,
+        language: language ?? this.language,
       );
 
   Map<String, dynamic> toJson() => {
@@ -82,6 +89,7 @@ class AppSettings {
         'notifications': notifications,
         'compactDensity': compactDensity,
         'reduceMotion': reduceMotion,
+        'language': language,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -106,6 +114,10 @@ class AppSettings {
       compactDensity:
           json['compactDensity'] as bool? ?? defaults.compactDensity,
       reduceMotion: json['reduceMotion'] as bool? ?? defaults.reduceMotion,
+      language:
+          const ['en', 'ar', 'fr', 'de', 'es', 'tr'].contains(json['language'])
+              ? json['language'] as String
+              : 'en',
     );
   }
 }

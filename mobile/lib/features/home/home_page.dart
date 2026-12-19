@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/building_cubit.dart';
@@ -34,24 +35,24 @@ class _HomePageState extends State<HomePage> {
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
-                const ConnectionStrip(),
-                const SizedBox(height: 16),
+                ConnectionStrip(),
+                SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
                       child: StatCard(
-                        label: 'Total Rooms',
+                        label: context.t('Total Rooms'),
                         value: '${state.rooms.length}',
-                        caption: 'Across 3 floors',
+                        caption: context.t('Across 3 floors'),
                         icon: Icons.meeting_room_outlined,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
-                        label: 'Occupied Rooms',
+                        label: context.t('Occupied Rooms'),
                         value: '${state.occupiedRooms}/${state.rooms.length}',
                         caption:
                             '${(state.occupiedRooms / state.rooms.length * 100).round()}% currently in use',
@@ -60,55 +61,55 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       child: StatCard(
-                        label: 'Average Temperature',
+                        label: context.t('Average Temperature'),
                         value:
                             '${state.averageTemperature.toStringAsFixed(1)}°C',
-                        caption: 'Within comfort range',
+                        caption: context.t('Within comfort range'),
                         icon: Icons.thermostat_rounded,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
-                        label: 'Energy Demand',
+                        label: context.t('Energy Demand'),
                         value:
                             '${state.energy.liveDemandKw.toStringAsFixed(1)} kW',
-                        caption: 'Live building load',
+                        caption: context.t('Live building load'),
                         icon: Icons.bolt_rounded,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 _energyCard(state),
-                const SizedBox(height: 22),
-                const SectionTitle('Your campus, in control'),
-                const SizedBox(height: 12),
+                SizedBox(height: 22),
+                SectionTitle(context.t('Your campus, in control')),
+                SizedBox(height: 12),
                 Row(
                   children: [
                     _quickLink(
                       icon: Icons.meeting_room_outlined,
-                      label: 'Rooms',
+                      label: context.t('Rooms'),
                       caption: '${state.rooms.length} rooms',
                       tab: 1,
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     _quickLink(
                       icon: Icons.sensors_rounded,
-                      label: 'Sensors',
+                      label: context.t('Sensors'),
                       caption: '${state.onlineSensors} online',
                       tab: 2,
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     _quickLink(
                       icon: Icons.tune_rounded,
-                      label: 'Devices',
-                      caption: 'Manage',
+                      label: context.t('Devices'),
+                      caption: context.t('Manage'),
                       tab: 3,
                     ),
                   ],
@@ -192,7 +193,7 @@ class _HomePageState extends State<HomePage> {
                               color: AppColors.ink,
                               fontSize: 27,
                               fontWeight: FontWeight.w700)),
-                      Text(caption,
+                      Text(context.t(caption),
                           style: const TextStyle(
                               color: AppColors.muted, fontSize: 12.5)),
                     ],
@@ -213,14 +214,14 @@ class _HomePageState extends State<HomePage> {
               BarChart(points: state.energy.weekly)
             else
               BarChart(points: state.energy.monthly),
-            const SizedBox(height: 8),
-            const Row(
+            SizedBox(height: 8),
+            Row(
               children: [
                 SizedBox(
                     width: 18,
                     child: Divider(color: AppColors.emerald, thickness: 2.4)),
                 SizedBox(width: 8),
-                Text('Load profile',
+                Text(context.t('Load profile'),
                     style: TextStyle(color: AppColors.muted, fontSize: 12)),
               ],
             ),
@@ -248,10 +249,10 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Icon(icon, color: AppColors.emeraldDark, size: 24),
                 const SizedBox(height: 10),
-                Text(label,
+                Text(context.t(label),
                     style: const TextStyle(
                         color: AppColors.ink, fontWeight: FontWeight.w700)),
-                Text(caption,
+                Text(context.t(caption),
                     style:
                         const TextStyle(color: AppColors.muted, fontSize: 12)),
               ],
@@ -288,7 +289,7 @@ class _HomePageState extends State<HomePage> {
             BoxDecoration(color: bg, borderRadius: BorderRadius.circular(11)),
         child: Icon(icon, color: color, size: 21),
       ),
-      title: Text(alert.title,
+      title: Text(context.t(alert.title),
           style: const TextStyle(
               color: AppColors.ink,
               fontWeight: FontWeight.w600,
@@ -318,19 +319,19 @@ class _HomePageState extends State<HomePage> {
                     color: AppColors.mint,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.router_rounded,
-                      color: AppColors.emeraldDark),
+                  child:
+                      Icon(Icons.router_rounded, color: AppColors.emeraldDark),
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
+                SizedBox(width: 12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Building gateway',
+                      Text(context.t('Building gateway'),
                           style: TextStyle(
                               color: AppColors.ink,
                               fontWeight: FontWeight.w700)),
-                      Text('Online · Last heartbeat just now',
+                      Text(context.t('Online · Last heartbeat just now'),
                           style: TextStyle(
                               color: AppColors.muted, fontSize: 12.5)),
                     ],

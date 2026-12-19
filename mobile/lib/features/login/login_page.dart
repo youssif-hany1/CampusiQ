@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/auth_cubit.dart';
@@ -66,24 +67,24 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               _hero(),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+                padding: EdgeInsets.fromLTRB(24, 28, 24, 32),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Welcome back.',
+                      Text(context.t('Welcome back.'),
                           style: TextStyle(
                               color: AppColors.ink,
                               fontSize: 27,
                               fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      const Text(
+                      SizedBox(height: 6),
+                      Text(
                         'A smarter campus starts with you. Sign in to manage your building.',
                         style: TextStyle(color: AppColors.muted, fontSize: 14),
                       ),
-                      const SizedBox(height: 26),
-                      const Text('College email',
+                      SizedBox(height: 26),
+                      Text(context.t('College email'),
                           style: TextStyle(
                               color: AppColors.ink,
                               fontWeight: FontWeight.w600,
@@ -94,14 +95,14 @@ class _LoginPageState extends State<LoginPage> {
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         validator: Validators.email,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: 'admin@banha.edu.eg',
                           prefixIcon: Icon(Icons.mail_outline_rounded,
                               color: AppColors.muted),
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      const Text('Password',
+                      SizedBox(height: 18),
+                      Text(context.t('Password'),
                           style: TextStyle(
                               color: AppColors.ink,
                               fontWeight: FontWeight.w600,
@@ -128,7 +129,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10),
                       Row(
                         children: [
                           Checkbox(
@@ -137,19 +138,19 @@ class _LoginPageState extends State<LoginPage> {
                             onChanged: (v) =>
                                 setState(() => _remember = v ?? true),
                           ),
-                          const Text('Remember Me',
+                          Text(context.t('Remember Me'),
                               style: TextStyle(fontSize: 13.5)),
                           const Spacer(),
                           TextButton(
                             onPressed: () =>
                                 ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
                                     'Contact campus IT to reset your password.'),
                                 behavior: SnackBarBehavior.floating,
                               ),
                             ),
-                            child: const Text('Forgot Password?',
+                            child: Text(context.t('Forgot Password?'),
                                 style: TextStyle(color: AppColors.emerald)),
                           ),
                         ],
@@ -168,10 +169,10 @@ class _LoginPageState extends State<LoginPage> {
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2.4, color: Colors.white),
                                   )
-                                : const Row(
+                                : Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text('Sign In'),
+                                      Text(context.t('Sign In')),
                                       SizedBox(width: 8),
                                       Icon(Icons.arrow_forward_rounded,
                                           size: 19),
@@ -187,7 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                           color: AppColors.mint,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
                             Icon(Icons.verified_user_outlined,
                                 color: AppColors.emeraldDark),
@@ -196,7 +197,7 @@ class _LoginPageState extends State<LoginPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Secure campus access',
+                                  Text(context.t('Secure campus access'),
                                       style: TextStyle(
                                           color: AppColors.emeraldDark,
                                           fontWeight: FontWeight.w600,
@@ -273,7 +274,7 @@ class _LoginPageState extends State<LoginPage> {
                         color: Colors.white, size: 27),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('CampusIQ',
@@ -281,7 +282,7 @@ class _LoginPageState extends State<LoginPage> {
                               color: Colors.white,
                               fontSize: 24,
                               fontWeight: FontWeight.w700)),
-                      Text('SMART COLLEGE BUILDING SYSTEM',
+                      Text(context.t('SMART COLLEGE BUILDING SYSTEM'),
                           style: TextStyle(
                               color: Color(0xFF7FD6B4),
                               fontSize: 10.5,

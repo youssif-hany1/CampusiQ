@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/auth_cubit.dart';
@@ -118,15 +119,15 @@ class _AppDrawerState extends State<AppDrawer> {
               _navTile(2, Icons.sensors_rounded, 'Sensors'),
               _navTile(3, Icons.tune_rounded, 'Devices'),
               _navTile(4, Icons.show_chart_rounded, 'Energy'),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               _sectionLabel('Settings'),
               _settingsCard(settings),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               _sectionLabel('Campus'),
               _entryTile(
                 Icons.business_rounded,
                 AppConfig.buildingName,
-                subtitle: 'Select building',
+                subtitle: context.t('Select building'),
                 onTap: () {
                   _close();
                   showBuildingSheet(context);
@@ -215,7 +216,7 @@ class _AppDrawerState extends State<AppDrawer> {
             ),
             IconButton(
               onPressed: _close,
-              tooltip: 'Close menu',
+              tooltip: context.t('Close menu'),
               icon: const Icon(Icons.close_rounded, color: Colors.white70),
             ),
           ],
@@ -240,7 +241,7 @@ class _AppDrawerState extends State<AppDrawer> {
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.w700)),
-                  Text(role,
+                  Text(context.t(role),
                       style: const TextStyle(
                           color: AppColors.sidebarMuted, fontSize: 12.5)),
                 ],
@@ -308,7 +309,7 @@ class _AppDrawerState extends State<AppDrawer> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           leading: Icon(icon,
               color: selected ? Colors.white : AppColors.sidebarMuted),
-          title: Text(label,
+          title: Text(context.t(label),
               style: TextStyle(
                 color: selected ? Colors.white : AppColors.sidebarText,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -338,11 +339,11 @@ class _AppDrawerState extends State<AppDrawer> {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           leading: Icon(icon, color: danger ? color : AppColors.sidebarMuted),
-          title: Text(label,
+          title: Text(context.t(label),
               style: TextStyle(color: color, fontWeight: FontWeight.w500)),
           subtitle: subtitle == null
               ? null
-              : Text(subtitle,
+              : Text(context.t(subtitle),
                   style: const TextStyle(
                       color: AppColors.sidebarMuted, fontSize: 12)),
           trailing: badge > 0
@@ -365,7 +366,7 @@ class _AppDrawerState extends State<AppDrawer> {
   Widget _settingsCard(AppSettings settings) {
     final cubit = context.read<SettingsCubit>();
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(18),
@@ -374,16 +375,55 @@ class _AppDrawerState extends State<AppDrawer> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Data mode',
+          Text(context.t('Language'),
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (code, name) in const [
+                ('en', 'English'),
+                ('ar', 'العربية'),
+                ('fr', 'Français'),
+                ('de', 'Deutsch'),
+                ('es', 'Español'),
+                ('tr', 'Türkçe'),
+              ])
+                ChoiceChip(
+                  key: ValueKey('language-$code'),
+                  label: Text(name),
+                  selected: settings.language == code,
+                  showCheckmark: false,
+                  selectedColor: AppColors.emerald,
+                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+                  labelStyle: TextStyle(
+                    color: settings.language == code
+                        ? Colors.white
+                        : AppColors.sidebarText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) => cubit.setLanguage(code),
+                ),
+            ],
+          ),
+          SizedBox(height: 14),
+          Text(context.t('Data mode'),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700)),
+          SizedBox(height: 8),
           SegmentedButton<DataMode>(
-            segments: const [
-              ButtonSegment(value: DataMode.demo, label: Text('Demo')),
-              ButtonSegment(value: DataMode.live, label: Text('Live')),
+            segments: [
+              ButtonSegment(
+                  value: DataMode.demo, label: Text(context.t('Demo'))),
+              ButtonSegment(
+                  value: DataMode.live, label: Text(context.t('Live'))),
               ButtonSegment(value: DataMode.api, label: Text('API')),
             ],
             selected: {settings.mode},
@@ -438,8 +478,8 @@ class _AppDrawerState extends State<AppDrawer> {
               if (mounted) _snack('Backend URL saved');
             }),
           ],
-          const SizedBox(height: 14),
-          const Text('Refresh interval',
+          SizedBox(height: 14),
+          Text(context.t('Refresh interval'),
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -508,7 +548,7 @@ class _AppDrawerState extends State<AppDrawer> {
         autocorrect: false,
         style: const TextStyle(color: Colors.white, fontSize: 13.5),
         decoration: InputDecoration(
-          labelText: label,
+          labelText: context.t(label),
           hintText: hint,
           labelStyle: const TextStyle(color: AppColors.sidebarMuted),
           hintStyle: const TextStyle(color: AppColors.sidebarMuted),
@@ -544,7 +584,7 @@ class _AppDrawerState extends State<AppDrawer> {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        child: Text(label),
+        child: Text(context.t(label)),
       ),
     );
   }
@@ -558,10 +598,10 @@ class _AppDrawerState extends State<AppDrawer> {
     return SwitchListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
-      title: Text(title,
+      title: Text(context.t(title),
           style: const TextStyle(
               color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle,
+      subtitle: Text(context.t(subtitle),
           style: const TextStyle(color: AppColors.sidebarMuted, fontSize: 12)),
       value: value,
       activeThumbColor: Colors.white,
@@ -574,28 +614,12 @@ class _AppDrawerState extends State<AppDrawer> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Help'),
-        content: const SingleChildScrollView(
-          child: Text(
-            '• Demo mode shows simulated data for all 48 rooms — no '
-            'hardware or backend needed.\n\n'
-            '• Live mode connects the 4 prototype rooms (ESP32) '
-            'through an MQTT broker. Enter the broker URL and '
-            'credentials in the side menu settings; live rooms get '
-            'a LIVE badge.\n\n'
-            '• API mode talks to the ASP.NET Core backend. Set its '
-            'base URL in the side menu settings.\n\n'
-            '• Device commands are only shown as done after the '
-            'device confirms (ack). If a device does not respond, '
-            'the app says so instead of pretending.\n\n'
-            '• Settings are saved on this phone and applied '
-            'immediately — no restart needed.',
-          ),
-        ),
+        title: Text(context.t('Help')),
+        content: SingleChildScrollView(child: Text(context.t('helpBody'))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Got it'),
+            child: Text(context.t('Got it')),
           ),
         ],
       ),
@@ -617,14 +641,7 @@ class _AppDrawerState extends State<AppDrawer> {
         child:
             const Icon(Icons.apartment_rounded, color: Colors.white, size: 26),
       ),
-      children: const [
-        Text(
-          'Smart College Building System — live room, sensor and '
-          'energy monitoring with device control for '
-          '${AppConfig.university}.\n\n'
-          'Graduation project by Team ${AppConfig.teamName}.',
-        ),
-      ],
+      children: [Text(context.t('aboutBody'))],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/auth_cubit.dart';
@@ -16,13 +17,13 @@ class SchedulesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<BuildingCubit>().state;
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedules')),
+      appBar: AppBar(title: Text(context.t('Schedules'))),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.emerald,
         foregroundColor: Colors.white,
         onPressed: () => _edit(context, null),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('New schedule'),
+        icon: Icon(Icons.add_rounded),
+        label: Text(context.t('New schedule')),
       ),
       body: state.schedules.isEmpty
           ? const EmptyState(
@@ -77,11 +78,13 @@ class SchedulesPage extends StatelessWidget {
                                   _confirmDelete(context, s);
                                 }
                               },
-                              itemBuilder: (_) => const [
+                              itemBuilder: (_) => [
                                 PopupMenuItem(
-                                    value: 'edit', child: Text('Edit')),
+                                    value: 'edit',
+                                    child: Text(context.t('Edit'))),
                                 PopupMenuItem(
-                                    value: 'delete', child: Text('Delete')),
+                                    value: 'delete',
+                                    child: Text(context.t('Delete'))),
                               ],
                             ),
                           ],
@@ -100,15 +103,15 @@ class SchedulesPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete schedule?'),
+        title: Text(context.t('Delete schedule?')),
         content: Text('“${s.name}” will be removed from this device.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: Text(context.t('Cancel'))),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+              child: Text(context.t('Delete'))),
         ],
       ),
     );
@@ -199,42 +202,48 @@ class _ScheduleFormState extends State<_ScheduleForm> {
             TextFormField(
               controller: _name,
               validator: (v) => Validators.required(v, 'Name'),
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'e.g. After-hours shutdown',
+              decoration: InputDecoration(
+                labelText: context.t('Name'),
+                hintText: context.t('e.g. After-hours shutdown'),
               ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _days,
-              decoration: const InputDecoration(labelText: 'Days'),
-              items: const [
+              decoration: InputDecoration(labelText: context.t('Days')),
+              items: [
                 'Mon–Fri',
                 'Every day',
                 'Weekends',
                 'Mon, Wed, Fri',
-              ].map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+              ]
+                  .map((d) =>
+                      DropdownMenuItem(value: d, child: Text(context.t(d))))
+                  .toList(),
               onChanged: (v) => setState(() => _days = v ?? _days),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _action,
-              decoration: const InputDecoration(labelText: 'Action'),
-              items: const [
+              decoration: InputDecoration(labelText: context.t('Action')),
+              items: [
                 'Lights 75% · AC 22°C',
                 'Lights off · AC off',
                 'Lighting dims · unoccupied AC off',
                 'Eco mode',
                 'Auto mode',
-              ].map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
+              ]
+                  .map((a) =>
+                      DropdownMenuItem(value: a, child: Text(context.t(a))))
+                  .toList(),
               onChanged: (v) => setState(() => _action = v ?? _action),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.access_time_rounded,
-                  color: AppColors.emeraldDark),
-              title: const Text('Time'),
+              leading:
+                  Icon(Icons.access_time_rounded, color: AppColors.emeraldDark),
+              title: Text(context.t('Time')),
               trailing: Text(
                 _time.format(context),
                 style:
@@ -248,7 +257,7 @@ class _ScheduleFormState extends State<_ScheduleForm> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Enabled'),
+              title: Text(context.t('Enabled')),
               value: _enabled,
               activeThumbColor: AppColors.emerald,
               onChanged: (v) => setState(() => _enabled = v),

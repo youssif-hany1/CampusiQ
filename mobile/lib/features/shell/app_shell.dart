@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/auth_cubit.dart';
@@ -65,8 +66,18 @@ class _AppShellState extends State<AppShell> {
     final now = DateTime.now();
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     final greeting = now.hour < 12
         ? 'Good morning'
@@ -75,19 +86,25 @@ class _AppShellState extends State<AppShell> {
             : 'Good evening';
     return switch (_index) {
       1 => (
-          'Rooms',
-          '${state.rooms.length} rooms · ${state.occupiedRooms} occupied now'
+          context.t('Rooms'),
+          '${state.rooms.length} ${context.t('rooms')} · ${state.occupiedRooms} ${context.t('occupied now')}'
         ),
       2 => (
-          'Sensors',
-          '${state.sensors.length} sensors · One connected campus'
+          context.t('Sensors'),
+          '${state.sensors.length} ${context.t('sensors')} · ${context.t('One connected campus')}'
         ),
-      3 => ('Devices Control', 'Comfort and control, room by room'),
-      4 => ('Energy Analytics', 'Understand demand. Use energy wisely.'),
+      3 => (
+          context.t('Devices Control'),
+          context.t('Comfort and control, room by room')
+        ),
+      4 => (
+          context.t('Energy Analytics'),
+          context.t('Understand demand. Use energy wisely.')
+        ),
       _ => (
-          '$greeting, ${user.name.split(' ').first}',
+          '${context.t(greeting)}, ${context.t(user.name.split(' ').first)}',
           '${weekdays[now.weekday - 1]}, ${now.day} '
-              '${months[now.month - 1]} ${now.year} · Facilities overview'
+              '${context.t(months[now.month - 1])} ${now.year} · ${context.t('Facilities overview')}'
         ),
     };
   }
@@ -145,11 +162,11 @@ class _AppShellState extends State<AppShell> {
               subtitle: Text(
                   'Data mode: ${context.read<SettingsCubit>().state.mode.name}'),
             ),
-            const Divider(),
+            Divider(),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.logout_rounded, color: AppColors.red),
-              title: const Text('Sign out',
+              leading: Icon(Icons.logout_rounded, color: AppColors.red),
+              title: Text(context.t('Sign out'),
                   style: TextStyle(color: AppColors.red)),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -181,11 +198,11 @@ class _AppShellState extends State<AppShell> {
       listener: (context, state) {
         final alert = state.alerts.first;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${alert.title} — ${alert.detail}'),
+          content: Text('${context.t(alert.title)} — ${alert.detail}'),
           backgroundColor: AppColors.emeraldDark,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
-            label: 'View',
+            label: context.t('View'),
             textColor: Colors.white,
             onPressed: _openAlerts,
           ),
@@ -245,26 +262,26 @@ class _AppShellState extends State<AppShell> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _goTo,
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.grid_view_rounded),
-              label: 'Home',
+              label: context.t('Home'),
             ),
             NavigationDestination(
               icon: Icon(Icons.meeting_room_outlined),
-              label: 'Rooms',
+              label: context.t('Rooms'),
             ),
             NavigationDestination(
               icon: Icon(Icons.sensors_rounded),
-              label: 'Sensors',
+              label: context.t('Sensors'),
             ),
             NavigationDestination(
               icon: Icon(Icons.tune_rounded),
-              label: 'Devices',
+              label: context.t('Devices'),
             ),
             NavigationDestination(
               icon: Icon(Icons.show_chart_rounded),
-              label: 'Energy',
+              label: context.t('Energy'),
             ),
           ],
         ),

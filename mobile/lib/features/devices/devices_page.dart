@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/building_cubit.dart';
@@ -60,22 +61,22 @@ class _DevicesPageState extends State<DevicesPage> {
           child: RefreshIndicator(
             onRefresh: () => context.read<BuildingCubit>().refresh(),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: StatCard(
-                        label: 'Devices online',
+                        label: context.t('Devices online'),
                         value: '${state.onlineDevices}/${state.devices.length}',
-                        caption: 'Lighting + AC units',
+                        caption: context.t('Lighting + AC units'),
                         icon: Icons.tune_rounded,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
-                        label: 'Running now',
+                        label: context.t('Running now'),
                         value: '${state.lightsOn + state.acOn}',
                         caption: '${state.lightsOn} lights · ${state.acOn} AC',
                         icon: Icons.power_settings_new_rounded,
@@ -83,8 +84,8 @@ class _DevicesPageState extends State<DevicesPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-                const SectionTitle('Building actions'),
+                SizedBox(height: 20),
+                SectionTitle(context.t('Building actions')),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 10,
@@ -113,10 +114,10 @@ class _DevicesPageState extends State<DevicesPage> {
                         color: AppColors.mint,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.schedule_rounded,
+                      child: Icon(Icons.schedule_rounded,
                           color: AppColors.emeraldDark),
                     ),
-                    title: const Text('Schedules',
+                    title: Text(context.t('Schedules'),
                         style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(
                         '${state.schedules.where((s) => s.enabled).length} active · saved on this device'),
@@ -170,7 +171,7 @@ class _DevicesPageState extends State<DevicesPage> {
     return OutlinedButton.icon(
       onPressed: _busy ? null : () => _buildingAction(action, doneLabel),
       icon: Icon(icon, size: 18),
-      label: Text(label),
+      label: Text(context.t(label)),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.emeraldDark,
         backgroundColor: Colors.white,

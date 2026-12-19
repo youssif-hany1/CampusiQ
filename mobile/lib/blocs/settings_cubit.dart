@@ -19,6 +19,9 @@ class SettingsCubit extends Cubit<AppSettings> {
 
   Future<void> setMode(DataMode mode) => _update(state.copyWith(mode: mode));
 
+  Future<void> setLanguage(String language) =>
+      _update(state.copyWith(language: language));
+
   /// Broker fields are saved together from the drawer form.
   Future<void> saveBroker({
     required String url,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../blocs/building_cubit.dart';
@@ -85,15 +86,15 @@ class _DeviceControlCardState extends State<DeviceControlCard> {
                       ),
                       Text(
                         '${d.id} · ${d.kindLabel} · ${d.mode.name[0].toUpperCase()}${d.mode.name.substring(1)} mode',
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5),
+                        style:
+                            TextStyle(color: AppColors.muted, fontSize: 12.5),
                       ),
                     ],
                   ),
                 ),
                 if (!d.online)
-                  const StatusPill(
-                      label: 'Offline',
+                  StatusPill(
+                      label: context.t('Offline'),
                       color: AppColors.red,
                       background: AppColors.redSoft)
                 else if (pending)
@@ -153,13 +154,13 @@ class _DeviceControlCardState extends State<DeviceControlCard> {
               ),
             ],
             if (d.online && !d.isLight) ...[
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               Row(
                 children: [
-                  const Icon(Icons.thermostat_rounded,
+                  Icon(Icons.thermostat_rounded,
                       size: 18, color: AppColors.muted),
-                  const SizedBox(width: 8),
-                  const Text('Setpoint',
+                  SizedBox(width: 8),
+                  Text(context.t('Setpoint'),
                       style: TextStyle(color: AppColors.muted, fontSize: 13)),
                   const Spacer(),
                   IconButton.filledTonal(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/building_cubit.dart';
@@ -161,7 +162,7 @@ class _SensorsPageState extends State<SensorsPage> {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           child: Column(
             children: [
-              Text(label,
+              Text(context.t(label),
                   style: const TextStyle(color: AppColors.muted, fontSize: 12)),
               const SizedBox(height: 4),
               Text(value,

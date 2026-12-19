@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/building_cubit.dart';
@@ -120,7 +121,7 @@ class _RoomsPageState extends State<RoomsPage> {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           child: Column(
             children: [
-              Text(label,
+              Text(context.t(label),
                   style:
                       const TextStyle(color: AppColors.muted, fontSize: 11.5)),
               const SizedBox(height: 4),
@@ -167,22 +168,21 @@ class _RoomCard extends StatelessWidget {
                     StatusPill.live,
                     const SizedBox(width: 6),
                   ],
-                  StatusPill.room(room.status),
+                  StatusPill.room(context, room.status),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                   '${room.type} · Floor ${room.floor} · Capacity ${room.capacity}',
-                  style:
-                      const TextStyle(color: AppColors.muted, fontSize: 12.5)),
-              const SizedBox(height: 12),
+                  style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              SizedBox(height: 12),
               if (room.isOffline)
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.sensors_off_rounded,
                         size: 17, color: AppColors.red),
                     SizedBox(width: 6),
-                    Text('No signal from this room',
+                    Text(context.t('No signal from this room'),
                         style: TextStyle(color: AppColors.red, fontSize: 13)),
                   ],
                 )
@@ -262,18 +262,18 @@ class RoomDetailPage extends StatelessWidget {
         children: [
           Row(
             children: [
-              StatusPill.room(room.status),
-              const SizedBox(width: 8),
+              StatusPill.room(context, room.status),
+              SizedBox(width: 8),
               Text('${room.type} · Floor ${room.floor}',
-                  style: const TextStyle(color: AppColors.muted)),
+                  style: TextStyle(color: AppColors.muted)),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: StatCard(
-                  label: 'Temperature',
+                  label: context.t('Temperature'),
                   value: room.temperature == null
                       ? '--'
                       : '${room.temperature!.toStringAsFixed(1)}°C',
@@ -281,10 +281,10 @@ class RoomDetailPage extends StatelessWidget {
                   icon: Icons.thermostat_rounded,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: StatCard(
-                  label: 'Occupancy',
+                  label: context.t('Occupancy'),
                   value: '${room.occupancy}/${room.capacity}',
                   caption: room.motion ? 'Motion detected' : 'No motion',
                   icon: Icons.people_outline_rounded,
@@ -292,30 +292,30 @@ class RoomDetailPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: StatCard(
-                  label: 'Humidity',
+                  label: context.t('Humidity'),
                   value: room.humidity == null ? '--' : '${room.humidity}%',
-                  caption: 'Relative humidity',
+                  caption: context.t('Relative humidity'),
                   icon: Icons.water_drop_outlined,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: StatCard(
-                  label: 'Power',
+                  label: context.t('Power'),
                   value: '${room.powerW} W',
-                  caption: 'Current draw',
+                  caption: context.t('Current draw'),
                   icon: Icons.bolt_rounded,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 22),
-          const SectionTitle('Sensors in this room'),
+          SizedBox(height: 22),
+          SectionTitle(context.t('Sensors in this room')),
           const SizedBox(height: 12),
           Card(
             child: Column(
@@ -362,8 +362,8 @@ class RoomDetailPage extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 22),
-          const SectionTitle('Device control'),
+          SizedBox(height: 22),
+          SectionTitle(context.t('Device control')),
           const SizedBox(height: 12),
           for (final device in devices)
             Padding(

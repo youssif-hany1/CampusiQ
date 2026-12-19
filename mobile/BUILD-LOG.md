@@ -110,3 +110,28 @@ verification results, honest gaps.
   title text becomes "Rooms". Suite 15/15 passed; analyze
   info-only. Name grep clean. APK rebuilds on GitHub Actions
   after push (debug auto; release needs dispatch).
+
+## Energy month selector fix (19 Dec 2026)
+- Bug (Youssif screenshot): "December 2026" selector on Energy
+  Analytics does nothing when tapped.
+- Evidence: lib/features/energy/energy_page.dart month row was a
+  Card > ListTile with calendar icon, title from DateTime.now(),
+  chevron trailing — and NO onTap handler at all. Purely decorative.
+- Fix plan: selected-month state + bottom-sheet month/year picker
+  (emerald/navy style, no future months); demo figures scale
+  deterministically per month; live/api keep real figures and show
+  a "historical data not available" note for past months.
+- Fix: month row onTap opens bottom-sheet month/year picker
+  (emerald/navy, no future months, back 3 years). Demo figures
+  scale deterministically (seasonal factor anchored to current
+  month = seed 9826.4 kWh); past months show Daily/Weekly average;
+  monthly chart + breakdown scale too. Live/API: label changes,
+  real figures kept, honest "historical data not available" note.
+- Language selector (Youssif, same day): 6 languages in drawer
+  Settings (English, العربية, Français, Deutsch, Español, Türkçe),
+  Hive-persisted via AppSettings.language, applied immediately.
+  Direction follows language: Arabic RTL, others LTR.
+  lib/l10n.dart: ar ~230 keys, fr/de/es/tr 164+ core keys each;
+  missing keys fall back to English (seed room/device names and
+  alert detail text remain English). Default English.
+- Tests: energy_month_selector_test + language_test added.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/building_cubit.dart';
@@ -18,13 +19,13 @@ class AlertsPage extends StatelessWidget {
     final state = context.watch<BuildingCubit>().state;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Alerts'),
+        title: Text(context.t('Alerts')),
         actions: [
           if (state.unreadAlerts > 0)
             TextButton(
               onPressed: () =>
                   context.read<BuildingCubit>().markAllAlertsRead(),
-              child: const Text('Mark all read',
+              child: Text(context.t('Mark all read'),
                   style: TextStyle(color: Colors.white)),
             ),
         ],
@@ -88,7 +89,7 @@ class _AlertCard extends StatelessWidget {
         title: Row(
           children: [
             Expanded(
-              child: Text(alert.title,
+              child: Text(context.t(alert.title),
                   style: TextStyle(
                       fontWeight:
                           alert.read ? FontWeight.w500 : FontWeight.w700,

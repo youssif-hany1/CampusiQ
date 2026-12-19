@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'blocs/auth_cubit.dart';
@@ -86,6 +87,20 @@ class _CampusIqAppState extends State<CampusIqApp> {
           builder: (context, settings) {
             return MaterialApp(
               title: 'CampusIQ',
+              locale: Locale(settings.language),
+              supportedLocales: const [
+                Locale('en'),
+                Locale('ar'),
+                Locale('fr'),
+                Locale('de'),
+                Locale('es'),
+                Locale('tr'),
+              ],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
               debugShowCheckedModeBanner: false,
               theme: buildAppTheme(compact: settings.compactDensity),
               builder: (context, child) {
@@ -96,7 +111,14 @@ class _CampusIqAppState extends State<CampusIqApp> {
                     disableAnimations:
                         settings.reduceMotion || media.disableAnimations,
                   ),
-                  child: child ?? const SizedBox.shrink(),
+                  // Direction follows the language: Arabic RTL,
+                  // English/French/German/Spanish/Turkish LTR.
+                  child: Directionality(
+                    textDirection: settings.language == 'ar'
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 );
               },
               home: BlocBuilder<AuthCubit, AuthState>(

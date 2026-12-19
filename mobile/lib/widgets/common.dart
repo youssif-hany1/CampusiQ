@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../blocs/building_cubit.dart';
@@ -37,13 +38,13 @@ class CampusHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: Row(
                 children: [
                   // Hamburger: opens the emerald settings drawer.
                   IconButton(
                     onPressed: () => Scaffold.of(context).openDrawer(),
-                    tooltip: 'Menu',
+                    tooltip: context.t('Menu'),
                     style: IconButton.styleFrom(
                       backgroundColor: AppColors.navySoft,
                       shape: RoundedRectangleBorder(
@@ -92,8 +93,8 @@ class CampusHeader extends StatelessWidget {
             // Title + subtitle stay in place; text fades when the
             // tab changes instead of sliding with the page.
             AnimatedSwitcher(
-              duration: context.select<SettingsCubit, bool>(
-                      (c) => c.state.reduceMotion)
+              duration: context
+                      .select<SettingsCubit, bool>((c) => c.state.reduceMotion)
                   ? Duration.zero
                   : const Duration(milliseconds: 180),
               layoutBuilder: (current, previous) => Stack(
@@ -106,7 +107,7 @@ class CampusHeader extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-                    child: Text(title,
+                    child: Text(context.t(title),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 27,
@@ -114,7 +115,7 @@ class CampusHeader extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                    child: Text(subtitle,
+                    child: Text(context.t(subtitle),
                         style: const TextStyle(
                             color: Color(0xFFB9CBD8), fontSize: 13.5)),
                   ),
@@ -184,7 +185,7 @@ class ConnectionStrip extends StatelessWidget {
                         color: AppColors.emerald, shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 6),
-                  Text(state.connectionLabel,
+                  Text(context.t(state.connectionLabel),
                       style: const TextStyle(
                           color: AppColors.emeraldDark,
                           fontSize: 12,
@@ -260,7 +261,7 @@ class StatCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(label,
+                  child: Text(context.t(label),
                       style: const TextStyle(
                           color: AppColors.muted, fontSize: 12.5)),
                 ),
@@ -274,7 +275,7 @@ class StatCard extends StatelessWidget {
                     fontSize: 26,
                     fontWeight: FontWeight.w700)),
             const SizedBox(height: 3),
-            Text(caption,
+            Text(context.t(caption),
                 style: const TextStyle(color: AppColors.muted, fontSize: 12)),
           ],
         ),
@@ -294,7 +295,7 @@ class SectionTitle extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(title,
+          child: Text(context.t(title),
               style: const TextStyle(
                   color: AppColors.ink,
                   fontSize: 17,
@@ -322,17 +323,18 @@ class StatusPill extends StatelessWidget {
   final Color color;
   final Color background;
 
-  factory StatusPill.room(RoomStatus status) => switch (status) {
-        RoomStatus.occupied => const StatusPill(
-            label: 'Occupied',
+  factory StatusPill.room(BuildContext context, RoomStatus status) =>
+      switch (status) {
+        RoomStatus.occupied => StatusPill(
+            label: context.t('Occupied'),
             color: AppColors.emeraldDark,
             background: AppColors.mint),
-        RoomStatus.available => const StatusPill(
-            label: 'Available',
+        RoomStatus.available => StatusPill(
+            label: context.t('Available'),
             color: AppColors.navySoft,
             background: Color(0xFFE8EEF3)),
-        RoomStatus.offline => const StatusPill(
-            label: 'Offline',
+        RoomStatus.offline => StatusPill(
+            label: context.t('Offline'),
             color: AppColors.red,
             background: AppColors.redSoft),
       };
@@ -346,7 +348,7 @@ class StatusPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
           color: background, borderRadius: BorderRadius.circular(999)),
-      child: Text(label,
+      child: Text(context.t(label),
           style: TextStyle(
               color: color, fontSize: 11, fontWeight: FontWeight.w700)),
     );
@@ -393,7 +395,7 @@ class FilterChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(option),
+                label: Text(context.t(option)),
                 selected: option == selected,
                 onSelected: (_) => onSelected(option),
                 selectedColor: AppColors.navy,
@@ -460,16 +462,16 @@ void showBuildingSheet(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (sheetContext) => Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+      padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Select building',
+          Text(context.t('Select building'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text('${AppConfig.university} · Team ${AppConfig.teamName}',
@@ -481,14 +483,14 @@ void showBuildingSheet(BuildContext context) {
               enabled: selected,
               leading: Icon(Icons.business_rounded,
                   color: selected ? AppColors.emeraldDark : AppColors.muted),
-              title: Text(name,
+              title: Text(context.t(name),
                   style: TextStyle(
                       fontWeight:
                           selected ? FontWeight.w700 : FontWeight.w500)),
-              subtitle: Text(subtitle),
+              subtitle: Text(context.t(subtitle)),
               trailing: selected
-                  ? const StatusPill(
-                      label: 'Selected',
+                  ? StatusPill(
+                      label: context.t('Selected'),
                       color: AppColors.emeraldDark,
                       background: AppColors.mint)
                   : null,
