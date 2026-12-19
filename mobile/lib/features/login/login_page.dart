@@ -7,6 +7,7 @@ import '../../config.dart';
 import 'create_account_page.dart';
 import '../../data/storage_service.dart';
 import '../../theme.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Login screen (design page 1): navy hero with building skyline,
 /// validated form, remember-me, secure-access note.
@@ -323,8 +324,8 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(13),
-                    child: Image.asset(
-                      'assets/images/campusiq_logo.png',
+                    child: SvgPicture.asset(
+                      'assets/images/campusiq_logo.svg',
                       width: 46,
                       height: 46,
                     ),

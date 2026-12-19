@@ -10,6 +10,7 @@ import '../../models/app_settings.dart';
 import '../../theme.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/common.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Emerald side drawer, matched to the web sidebar. Opened by the
 /// hamburger button in [CampusHeader]; slides in with the Material
@@ -196,8 +197,8 @@ class _AppDrawerState extends State<AppDrawer> {
             // App logo from assets (declared in pubspec.yaml).
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.asset(
-                'assets/images/campusiq_logo.png',
+              child: SvgPicture.asset(
+                'assets/images/campusiq_logo.svg',
                 width: 42,
                 height: 42,
               ),

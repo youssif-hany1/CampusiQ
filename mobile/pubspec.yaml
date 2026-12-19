@@ -35,6 +35,7 @@ dependencies:
   # Google OAuth). App falls back to demo login until the
   # Supabase URL + anon key are pasted into lib/config.dart.
   supabase_flutter: ^2.9.0
+  flutter_svg: ^2.0.17
 
 dev_dependencies:
   flutter_test:
@@ -46,10 +47,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/campusiq_logo.png
-  fonts:
-    - family: CampusIQ
-      fonts:
-        - asset: assets/fonts/CampusIQ-Regular.ttf
-        - asset: assets/fonts/CampusIQ-Bold.ttf
-          weight: 700
+    - assets/images/campusiq_logo.svg
