@@ -101,9 +101,9 @@ still holds the factory defaults for a fresh install.
 ### Flutter-course requirements — where they live
 | Requirement | Where |
 |---|---|
-| BLoC state management | `lib/blocs/auth_cubit.dart`, `lib/blocs/building_cubit.dart` (flutter_bloc Cubits) |
-| Local storage | Hive boxes in `lib/data/storage_service.dart` (session, settings, schedules CRUD, cached readings). Hive chosen over SQFlite: no SQL boilerplate, works on mobile + web. |
-| Dio networking | `lib/data/api_service.dart` (JWT interceptor, REST contract) |
+| BLoC state management | Cubits for auth/building/settings, plus a full Bloc with events + states for Maintenance Reports: `lib/blocs/maintenance/` |
+| Local storage | Hive boxes in `lib/data/storage_service.dart` (session, settings, schedules, cache) + `@HiveType` TypeAdapter model for saved reports (`lib/features/maintenance/maintenance_report.dart` + generated `.g.dart`). SQLite via sqflite: `lib/data/maintenance_db_helper.dart` (maintenance_reports table, insert/query/delete). |
+| Dio networking | `lib/data/api_service.dart` (api mode) + `lib/data/maintenance_api_service.dart` (real GET to JSONPlaceholder for Maintenance Reports) |
 | Forms + validation | `lib/features/login/login_page.dart` + `Validators` in `auth_cubit.dart`; schedule form in `lib/features/schedules/` |
 | Navigation | Bottom navigation shell + pushed detail/alerts/schedules screens |
 | Charts | Custom-painted (`lib/widgets/charts.dart`, CustomPainter) — no chart package, explainable in defense |
@@ -121,12 +121,15 @@ lib/
   data/
     seed.dart            <- deterministic 48/144/96 building (design numbers)
     simulation.dart      <- 2 s tick drift for simulated rooms
-    storage_service.dart <- Hive
+    storage_service.dart <- Hive (+ TypeAdapter registration)
+    maintenance_db_helper.dart <- SQLite (sqflite)
+    maintenance_api_service.dart <- Dio (JSONPlaceholder reports)
     api_service.dart     <- Dio (api mode)
     mqtt_service.dart    <- MQTT (live mode)
   blocs/                 <- AuthCubit, BuildingCubit + state
   features/              <- login, shell, home, rooms, sensors,
-                            devices, energy, alerts, schedules
+                            devices, energy, alerts, schedules,
+                            maintenance (reports: Bloc+Dio+SQLite+Hive)
   widgets/               <- shared cards, header, charts, device control
   services/              <- FCM notification stub (setup steps inside)
 test/campusiq_test.dart  <- seed numbers, simulation, validators, JSON

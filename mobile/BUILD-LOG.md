@@ -201,3 +201,29 @@ verification results, honest gaps.
   (info only), flutter test 38/38 (7 new auth fallback /
   avatar tests). Real Firebase flow untested until the team
   adds google-services.json and builds on a phone.
+
+## 2026-12-19 — Cover remaining sections gaps
+- SharedPreferences (shared_preferences added):
+  lib/data/preferences_service.dart remembers last opened tab
+  (AppShell restores/saves it); also stores report photo paths.
+- Named routes: routes table in MaterialApp (app.dart)
+  /alerts /schedules /maintenance; drawer + header bell use
+  Navigator.pushNamed.
+- Assets + custom font: assets/images/campusiq_logo.png shown
+  with Image.asset in drawer header and login; CampusIQ font
+  family (assets/fonts/CampusIQ-Regular/Bold.ttf) declared in
+  pubspec and used for the CampusIQ wordmark.
+- Radio: All reports / Saved only RadioListTile filter on
+  Maintenance Reports. ListView.separated with dividers there.
+- image_picker + path_provider: attach gallery photo to a
+  report, copied to app documents/report_photos, path stored
+  via AttachPhotoEvent; cancel/error handled with a message.
+  Untested on a real phone yet.
+- Partial items: MaintenanceReport implements Comparable,
+  ReportLabel mixin, LiveClock (Stream.periodic +
+  StreamBuilder) in drawer header, AnimatedContainer on the
+  report icon when saved.
+- l10n: new strings in ar/fr/de/es/tr.
+- Verified lab-only: flutter analyze 0 errors/warnings,
+  flutter test 38/38 (5 new in test/sections_gaps_test.dart;
+  suite also includes parallel auth work). Not yet on phone.
