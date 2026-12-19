@@ -31,6 +31,12 @@ android {
         versionName = flutter.versionName
     }
 
+    lint {
+        // lintVitalAnalyzeRelease crashes in image_picker_android on the
+        // CI JDK (List.removeLast NoSuchMethod) — skip release lint.
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
