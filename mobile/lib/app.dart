@@ -15,9 +15,9 @@ import 'services/auth_service.dart';
 import 'features/maintenance/maintenance_reports_page.dart';
 import 'features/schedules/schedules_page.dart';
 import 'features/shell/app_shell.dart';
-import 'l10n.dart';
 import 'models/app_settings.dart';
 import 'theme.dart';
+import 'widgets/success_dialog.dart';
 
 /// Root widget: owns services + cubits, switches between Login
 /// and the app shell based on [AuthCubit] state, and applies
@@ -136,18 +136,20 @@ class _CampusIqAppState extends State<CampusIqApp> {
                 );
               },
               home: BlocListener<AuthCubit, AuthState>(
-                // 'Login successful' / 'Sign up successfully'
-                // confirmation when entering the app.
+                // Centered success dialog ('Sign up
+                // successfully' / 'Login successful') in the
+                // middle of the login / OTP screen, BEFORE
+                // entering the account. Continue enters.
                 listenWhen: (a, b) =>
-                    b.status == AuthStatus.signedIn &&
-                    b.noticeMessage != null &&
-                    a.noticeMessage != b.noticeMessage,
+                    b.successMessage != null &&
+                    a.successMessage != b.successMessage,
                 listener: (context, state) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(context.t(state.noticeMessage!)),
-                    backgroundColor: const Color(0xFF0A8A5F),
-                    behavior: SnackBarBehavior.floating,
-                  ));
+                  showSuccessDialog(
+                    context,
+                    message: state.successMessage!,
+                    onContinue: () =>
+                        context.read<AuthCubit>().confirmSuccess(),
+                  );
                 },
                 child: BlocBuilder<AuthCubit, AuthState>(
                   buildWhen: (a, b) => a.status != b.status,
@@ -157,7 +159,8 @@ class _CampusIqAppState extends State<CampusIqApp> {
                           body: Center(child: CircularProgressIndicator()),
                         ),
                       AuthStatus.signedIn => const AppShell(),
-                      AuthStatus.needsOtpVerification =>
+                      AuthStatus.needsOtpVerification ||
+                      AuthStatus.verifyingOtp =>
                         const VerifyEmailPage(),
                       _ => const LoginPage(),
                     };

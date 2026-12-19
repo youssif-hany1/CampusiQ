@@ -340,6 +340,8 @@ const Map<String, String> arabicStrings = {
   'Wrong email or password.': 'الإيميل أو كلمة المرور غلط.',
   'Login successful': 'تم تسجيل الدخول بنجاح',
   'Sign up successfully': 'تم إنشاء الحساب بنجاح',
+  'Continue': 'متابعة',
+  'Welcome to CampusIQ': 'أهلاً بيك في CampusIQ',
   'Confirm your email with the code we sent first.':
       'أكد إيميلك بالكود اللي بعتنا الأول.',
   'Invalid or expired code. Try again.':
@@ -584,6 +586,8 @@ const Map<String, String> frenchStrings = {
   'Wrong email or password.': 'E-mail ou mot de passe incorrect.',
   'Login successful': 'Connexion réussie',
   'Sign up successfully': 'Inscription réussie',
+  'Continue': 'Continuer',
+  'Welcome to CampusIQ': 'Bienvenue sur CampusIQ',
   'Confirm your email with the code we sent first.':
       'Confirmez d’abord votre e-mail avec le code envoyé.',
   'Invalid or expired code. Try again.': 'Code invalide ou expiré. Réessayez.',
@@ -829,6 +833,8 @@ const Map<String, String> germanStrings = {
   'Wrong email or password.': 'Falsche E-Mail oder falsches Passwort.',
   'Login successful': 'Anmeldung erfolgreich',
   'Sign up successfully': 'Registrierung erfolgreich',
+  'Continue': 'Weiter',
+  'Welcome to CampusIQ': 'Willkommen bei CampusIQ',
   'Confirm your email with the code we sent first.':
       'Bestätigen Sie zuerst Ihre E-Mail mit dem gesendeten Code.',
   'Invalid or expired code. Try again.':
@@ -1072,6 +1078,8 @@ const Map<String, String> spanishStrings = {
   'Wrong email or password.': 'Correo o contraseña incorrectos.',
   'Login successful': 'Inicio de sesión exitoso',
   'Sign up successfully': 'Registro exitoso',
+  'Continue': 'Continuar',
+  'Welcome to CampusIQ': 'Bienvenido a CampusIQ',
   'Confirm your email with the code we sent first.':
       'Confirma primero tu correo con el código enviado.',
   'Invalid or expired code. Try again.':
@@ -1314,6 +1322,8 @@ const Map<String, String> turkishStrings = {
   'Wrong email or password.': 'E-posta veya şifre yanlış.',
   'Login successful': 'Giriş başarılı',
   'Sign up successfully': 'Kayıt başarılı',
+  'Continue': 'Devam et',
+  'Welcome to CampusIQ': "CampusIQ'ya hoş geldiniz",
   'Confirm your email with the code we sent first.':
       'Önce gönderdiğimiz kodla e-postanızı doğrulayın.',
   'Invalid or expired code. Try again.':

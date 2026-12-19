@@ -148,7 +148,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                   BlocBuilder<AuthCubit, AuthState>(
                     buildWhen: (a, b) => a.status != b.status,
                     builder: (context, state) {
-                      final busy = state.status == AuthStatus.signingIn;
+                      final busy = state.status == AuthStatus.verifyingOtp;
                       return FilledButton(
                         onPressed: busy ? null : _submit,
                         child: busy

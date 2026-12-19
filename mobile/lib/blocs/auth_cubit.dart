@@ -54,6 +54,9 @@ enum AuthStatus {
   /// Account created, but the 6-digit OTP code from the email
   /// has not been entered yet.
   needsOtpVerification,
+
+  /// Checking the typed OTP code; the OTP screen stays up.
+  verifyingOtp,
 }
 
 class AuthState extends Equatable {
@@ -65,7 +68,7 @@ class AuthState extends Equatable {
     this.errorMessage,
     this.photoUrl,
     this.supabaseAvailable = false,
-    this.noticeMessage,
+    this.successMessage,
   });
 
   final AuthStatus status;
@@ -81,9 +84,12 @@ class AuthState extends Equatable {
   /// false means the demo-login fallback is in use.
   final bool supabaseAvailable;
 
-  /// One-off success message ('Login successful' /
-  /// 'Sign up successfully') shown when entering the app.
-  final String? noticeMessage;
+  /// Success message ('Login successful' / 'Sign up
+  /// successfully') waiting to be confirmed in the centered
+  /// dialog BEFORE entering the account. While this is set,
+  /// status stays on the login / OTP screen; tapping
+  /// Continue (confirmSuccess) moves to signedIn.
+  final String? successMessage;
 
   bool get isSignedIn => status == AuthStatus.signedIn;
 
@@ -95,7 +101,7 @@ class AuthState extends Equatable {
     String? errorMessage,
     String? photoUrl,
     bool? supabaseAvailable,
-    String? noticeMessage,
+    String? successMessage,
   }) =>
       AuthState(
         status: status ?? this.status,
@@ -105,7 +111,7 @@ class AuthState extends Equatable {
         errorMessage: errorMessage,
         photoUrl: photoUrl ?? this.photoUrl,
         supabaseAvailable: supabaseAvailable ?? this.supabaseAvailable,
-        noticeMessage: noticeMessage,
+        successMessage: successMessage,
       );
 
   @override
@@ -117,7 +123,7 @@ class AuthState extends Equatable {
         errorMessage,
         photoUrl,
         supabaseAvailable,
-        noticeMessage
+        successMessage
       ];
 }
 
@@ -144,7 +150,8 @@ class AuthCubit extends Cubit<AuthState> {
       }
       if (user != null && state.status != AuthStatus.signedIn) {
         _storage.saveSession(email: user.email, remember: true);
-        emit(_stateForUser(user));
+        _awaitSuccessConfirmation(
+            _stateForUser(user), 'Login successful', AuthStatus.signedOut);
       }
     });
   }
@@ -169,6 +176,39 @@ class AuthCubit extends Cubit<AuthState> {
   /// the drawer also switches login to the real backend.
   final DataMode Function() _modeProvider;
 
+
+  /// Signed-in state held back while the centered success
+  /// dialog is on screen; Continue releases it.
+  AuthState? _pendingSignedIn;
+
+  /// Show the centered success dialog on the current screen
+  /// (login or OTP) and only enter the account when the user
+  /// taps Continue.
+  void _awaitSuccessConfirmation(
+    AuthState signedInState,
+    String message,
+    AuthStatus stayStatus,
+  ) {
+    _pendingSignedIn = signedInState;
+    emit(AuthState(
+      status: stayStatus,
+      email: signedInState.email,
+      name: signedInState.name,
+      role: signedInState.role,
+      photoUrl: signedInState.photoUrl,
+      supabaseAvailable: signedInState.supabaseAvailable,
+      successMessage: message,
+    ));
+  }
+
+  /// Continue button on the success dialog: enter the app.
+  void confirmSuccess() {
+    final pending = _pendingSignedIn;
+    if (pending == null) return;
+    _pendingSignedIn = null;
+    emit(pending);
+  }
+
   void restoreSession() {
     // Real Supabase session survives app restarts on its own
     // (the SDK stores it on the phone).
@@ -187,7 +227,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  AuthState _stateForUser(AppUser user, {String? notice}) => AuthState(
+  AuthState _stateForUser(AppUser user) => AuthState(
         status: AuthStatus.signedIn,
         email: user.email,
         name: (user.name == null || user.name!.isEmpty)
@@ -195,7 +235,6 @@ class AuthCubit extends Cubit<AuthState> {
             : user.name!,
         photoUrl: user.photoUrl,
         supabaseAvailable: true,
-        noticeMessage: notice,
       );
 
   Future<void> login({
@@ -215,7 +254,8 @@ class AuthCubit extends Cubit<AuthState> {
           remember: remember,
         );
         _signedOutExplicitly = false;
-        emit(_stateForUser(user, notice: 'Login successful'));
+        _awaitSuccessConfirmation(
+            _stateForUser(user), 'Login successful', AuthStatus.signedOut);
         return;
       }
       String? token;
@@ -235,12 +275,16 @@ class AuthCubit extends Cubit<AuthState> {
         token: token,
         remember: remember,
       );
-      emit(AuthState(
-        status: AuthStatus.signedIn,
-        email: email.trim(),
-        name: name,
-        role: role,
-      ));
+      _awaitSuccessConfirmation(
+        AuthState(
+          status: AuthStatus.signedIn,
+          email: email.trim(),
+          name: name,
+          role: role,
+        ),
+        'Login successful',
+        AuthStatus.signedOut,
+      );
     } catch (e) {
       if (_authService.isAvailable && AuthService.isEmailNotConfirmed(e)) {
         // Account exists but the OTP code was never entered:
@@ -296,7 +340,8 @@ class AuthCubit extends Cubit<AuthState> {
         // Email confirmation off in the dashboard: straight in.
         await _storage.saveSession(email: user.email, remember: true);
         _signedOutExplicitly = false;
-        emit(_stateForUser(user, notice: 'Sign up successfully'));
+        _awaitSuccessConfirmation(_stateForUser(user),
+            'Sign up successfully', AuthStatus.signedOut);
       } else {
         emit(AuthState(
           status: AuthStatus.needsOtpVerification,
@@ -317,12 +362,13 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> verifyOtp(String code) async {
     if (!_authService.isAvailable) return;
     final email = state.email ?? '';
-    emit(state.copyWith(status: AuthStatus.signingIn));
+    emit(state.copyWith(status: AuthStatus.verifyingOtp));
     try {
       final user = await _authService.verifyOtp(email: email, code: code);
       await _storage.saveSession(email: user.email, remember: true);
       _signedOutExplicitly = false;
-      emit(_stateForUser(user, notice: 'Sign up successfully'));
+      _awaitSuccessConfirmation(_stateForUser(user),
+          'Sign up successfully', AuthStatus.needsOtpVerification);
     } catch (e) {
       // Stay on the OTP screen so the code can be retyped.
       emit(state.copyWith(
@@ -398,6 +444,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> logout() async {
     _signedOutExplicitly = true;
+    _pendingSignedIn = null;
     try {
       await _authService.signOut();
     } catch (_) {

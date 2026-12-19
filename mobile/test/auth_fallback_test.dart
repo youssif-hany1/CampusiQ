@@ -110,6 +110,9 @@ void main() {
     test('demo login still works and keeps AD identity', () async {
       await cubit.login(
           email: 'admin@banha.edu.eg', password: 'secret1', remember: true);
+      // Centered success dialog first; Continue enters.
+      expect(cubit.state.successMessage, 'Login successful');
+      cubit.confirmSuccess();
       expect(cubit.state.status, AuthStatus.signedIn);
       expect(cubit.state.name, 'Administrator');
       expect(cubit.state.photoUrl, isNull);

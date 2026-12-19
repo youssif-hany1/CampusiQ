@@ -84,19 +84,26 @@ void main() {
 
   tearDown(() => cubit.close());
 
-  test('wrong password is rejected, correct one logs in with notice', () async {
+  test('wrong password rejected; correct one waits on success dialog', () async {
     await cubit.login(email: 'a@b.com', password: 'wrong123', remember: true);
     expect(cubit.state.status, AuthStatus.error);
     expect(cubit.state.errorMessage, 'Wrong email or password.');
     expect(cubit.state.isSignedIn, isFalse);
 
     await cubit.login(email: 'a@b.com', password: 'correct1', remember: true);
+    // Stays on the login screen with the centered success
+    // dialog until Continue is tapped.
+    expect(cubit.state.status, AuthStatus.signedOut);
+    expect(cubit.state.successMessage, 'Login successful');
+    expect(cubit.state.isSignedIn, isFalse);
+    cubit.confirmSuccess();
     expect(cubit.state.status, AuthStatus.signedIn);
-    expect(cubit.state.noticeMessage, 'Login successful');
+    expect(cubit.state.successMessage, isNull);
   });
 
   test('leftover session event after sign out cannot sign back in', () async {
     await cubit.login(email: 'a@b.com', password: 'correct1', remember: true);
+    cubit.confirmSuccess();
     expect(cubit.state.isSignedIn, isTrue);
 
     await cubit.logout();
@@ -115,7 +122,7 @@ void main() {
     expect(cubit.state.isSignedIn, isFalse);
   });
 
-  test('wrong OTP is rejected, correct OTP signs up with notice', () async {
+  test('wrong OTP rejected; correct OTP waits on OTP screen dialog', () async {
     await cubit.register(name: 'Test User', email: 'a@b.com', password: 'x');
     expect(cubit.state.status, AuthStatus.needsOtpVerification);
 
@@ -124,7 +131,12 @@ void main() {
     expect(cubit.state.isSignedIn, isFalse);
 
     await cubit.verifyOtp('123456');
+    // Stays on the OTP screen with the centered success
+    // dialog until Continue is tapped.
+    expect(cubit.state.status, AuthStatus.needsOtpVerification);
+    expect(cubit.state.successMessage, 'Sign up successfully');
+    expect(cubit.state.isSignedIn, isFalse);
+    cubit.confirmSuccess();
     expect(cubit.state.status, AuthStatus.signedIn);
-    expect(cubit.state.noticeMessage, 'Sign up successfully');
   });
 }

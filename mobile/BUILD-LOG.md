@@ -397,3 +397,23 @@ verification results, honest gaps.
 - New test/auth_security_test.dart (fake auth): wrong password
   rejected, stale session after sign out cannot re-enter,
   wrong OTP rejected, notices set. analyze 0 errors, test 49/49.
+
+## 2026-12-19 Centered success dialog (not bottom snackbar)
+- Report: success message must appear in the middle of the
+  screen before entering: stay on the OTP page, code checked,
+  then a centered dialog with green circular check icon and
+  'Sign up successfully'; same for 'Login successful'.
+- Fix: AuthCubit holds the signed-in state back
+  (_pendingSignedIn + successMessage) and stays on the login /
+  OTP screen; app.dart shows widgets/success_dialog.dart
+  (emerald gradient check circle, navy title, Continue button,
+  not dismissible by tapping outside). Continue calls
+  confirmSuccess() which enters the account. Applies to OTP
+  signup, straight-in signup, email login, Google login and
+  demo/api login. Wrong OTP/password still rejected as before.
+- OTP screen now stays up while verifying (verifyingOtp status).
+- 'Continue' / 'Welcome to CampusIQ' translated in 6 languages.
+- Tests: auth_security + auth_fallback updated for the
+  wait-for-Continue flow; new success_dialog widget test
+  (dialog, check icon, no SnackBar, outside tap ignored).
+  analyze 0 errors/warnings, test 50/50.
