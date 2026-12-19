@@ -19,6 +19,7 @@ class MaintenanceLoadedState extends MaintenanceState {
     required this.reports,
     required this.savedIds,
     this.fromCache = false,
+    this.photoPaths = const {},
   });
 
   final List<MaintenanceReport> reports;
@@ -30,16 +31,21 @@ class MaintenanceLoadedState extends MaintenanceState {
   /// from the SQLite cache instead.
   final bool fromCache;
 
-  MaintenanceLoadedState copyWith({Set<int>? savedIds}) {
+  /// Report id -> attached photo file path (image_picker).
+  final Map<int, String> photoPaths;
+
+  MaintenanceLoadedState copyWith(
+      {Set<int>? savedIds, Map<int, String>? photoPaths}) {
     return MaintenanceLoadedState(
       reports: reports,
       savedIds: savedIds ?? this.savedIds,
       fromCache: fromCache,
+      photoPaths: photoPaths ?? this.photoPaths,
     );
   }
 
   @override
-  List<Object?> get props => [reports, savedIds, fromCache];
+  List<Object?> get props => [reports, savedIds, fromCache, photoPaths];
 }
 
 class MaintenanceErrorState extends MaintenanceState {

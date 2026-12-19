@@ -170,3 +170,34 @@ verification results, honest gaps.
   (6 new in test/maintenance_reports_test.dart: model,
   Hive adapter round-trip, Bloc fetch/cache/save/delete).
   JSONPlaceholder endpoint checked live. Not yet on phone.
+
+## Real login: Firebase Auth + Google Sign-In (19 Dec 2026)
+- Youssif: "صفحة لوجن حقيقيه" + create account with email
+  verification + Google photo in the header AD circle.
+- Deps: firebase_core, firebase_auth, google_sign_in.
+- lib/services/auth_service.dart: init() tries
+  Firebase.initializeApp(); without google-services.json it
+  fails quietly, isAvailable=false, app falls back to demo
+  login with an on-screen notice (no crash, builds fine).
+- Create Account screen (name/email/password/confirm,
+  validation) -> Firebase createUser + display name +
+  sendEmailVerification (LINK, not 6-digit code; code needs
+  a custom backend, noted honestly in setup doc).
+- VerifyEmailPage: "I verified my email" reloads the user,
+  resend button, sign out. Unverified users cannot enter.
+- Email/password login, Google sign-in (tokens exchanged
+  for Firebase session), password reset email, logout signs
+  out of Firebase + Google. Firebase session persists across
+  restarts; restoreSession reads currentUser.
+- UserAvatar widget: Google photoUrl in header circle,
+  profile sheet and drawer; initials (AD) when no photo.
+- Gradle: google-services plugin declared apply-false and
+  applied in app module ONLY if google-services.json exists.
+- docs/FIREBASE-SETUP-AR.md: Arabic step-by-step (create
+  project, package edu.banha.campusiq_mobile, place json in
+  android/app/, enable Email/Password + Google, SHA-1).
+- l10n: auth strings in ar/fr/de/es/tr.
+- Verified lab-only: flutter analyze 0 errors/warnings
+  (info only), flutter test 38/38 (7 new auth fallback /
+  avatar tests). Real Firebase flow untested until the team
+  adds google-services.json and builds on a phone.

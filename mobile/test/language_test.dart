@@ -20,8 +20,7 @@ Widget app(String lang) => MaterialApp(
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => Directionality(
-        textDirection:
-            lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
         child: child!,
       ),
       home: Builder(
@@ -63,8 +62,16 @@ void main() {
 
   test('all 6 languages cover main-screen keys', () {
     const keys = [
-      'Home', 'Rooms', 'Sensors', 'Devices', 'Energy', 'Settings',
-      'Sign In', 'TOTAL CONSUMPTION', 'Select month', 'Language',
+      'Home',
+      'Rooms',
+      'Sensors',
+      'Devices',
+      'Energy',
+      'Settings',
+      'Sign In',
+      'TOTAL CONSUMPTION',
+      'Select month',
+      'Language',
     ];
     for (final map in [
       arabicStrings,

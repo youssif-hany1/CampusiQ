@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/maintenance/maintenance_bloc.dart';
@@ -24,8 +29,17 @@ class MaintenanceReportsPage extends StatelessWidget {
   }
 }
 
-class _MaintenanceReportsView extends StatelessWidget {
+class _MaintenanceReportsView extends StatefulWidget {
   const _MaintenanceReportsView();
+
+  @override
+  State<_MaintenanceReportsView> createState() =>
+      _MaintenanceReportsViewState();
+}
+
+class _MaintenanceReportsViewState extends State<_MaintenanceReportsView> {
+  // Radio choice: show all reports, or only the saved ones.
+  String _filter = 'all';
 
   @override
   Widget build(BuildContext context) {
@@ -57,8 +71,7 @@ class _MaintenanceReportsView extends StatelessWidget {
                     const Icon(Icons.cloud_off_rounded,
                         size: 44, color: AppColors.muted),
                     const SizedBox(height: 12),
-                    Text(context.t(state.message),
-                        textAlign: TextAlign.center),
+                    Text(context.t(state.message), textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => context
@@ -72,8 +85,35 @@ class _MaintenanceReportsView extends StatelessWidget {
             );
           }
           final loaded = state as MaintenanceLoadedState;
+          final reports = _filter == 'saved'
+              ? loaded.reports
+                  .where((r) => loaded.savedIds.contains(r.id))
+                  .toList()
+              : loaded.reports;
           return Column(
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: RadioListTile<String>(
+                      title: Text(context.t('All reports')),
+                      value: 'all',
+                      groupValue: _filter,
+                      dense: true,
+                      onChanged: (v) => setState(() => _filter = v!),
+                    ),
+                  ),
+                  Expanded(
+                    child: RadioListTile<String>(
+                      title: Text(context.t('Saved only')),
+                      value: 'saved',
+                      groupValue: _filter,
+                      dense: true,
+                      onChanged: (v) => setState(() => _filter = v!),
+                    ),
+                  ),
+                ],
+              ),
               if (loaded.fromCache)
                 Container(
                   width: double.infinity,
@@ -81,22 +121,24 @@ class _MaintenanceReportsView extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Text(
-                    context.t(
-                        'Offline: showing reports cached in SQLite.'),
-                    style: const TextStyle(
-                        fontSize: 12.5, color: AppColors.ink),
+                    context.t('Offline: showing reports cached in SQLite.'),
+                    style:
+                        const TextStyle(fontSize: 12.5, color: AppColors.ink),
                   ),
                 ),
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                  itemCount: loaded.reports.length,
+                // ListView.separated: a divider between reports.
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                  itemCount: reports.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final report = loaded.reports[index];
+                    final report = reports[index];
                     final saved = loaded.savedIds.contains(report.id);
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _ReportCard(report: report, saved: saved),
+                    return _ReportCard(
+                      report: report,
+                      saved: saved,
+                      photoPath: loaded.photoPaths[report.id],
                     );
                   },
                 ),
@@ -109,11 +151,13 @@ class _MaintenanceReportsView extends StatelessWidget {
   }
 }
 
-class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.report, required this.saved});
+class _ReportCard extends StatelessWidget with ReportLabel {
+  const _ReportCard(
+      {required this.report, required this.saved, this.photoPath});
 
   final MaintenanceReport report;
   final bool saved;
+  final String? photoPath;
 
   @override
   Widget build(BuildContext context) {
@@ -123,15 +167,18 @@ class _ReportCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
+            // AnimatedContainer: colour animates when saved.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.mint,
+                color: saved ? AppColors.emerald : AppColors.mint,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.build_rounded,
-                  color: AppColors.emeraldDark, size: 21),
+              child: Icon(Icons.build_rounded,
+                  color: saved ? Colors.white : AppColors.emeraldDark,
+                  size: 21),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -154,10 +201,20 @@ class _ReportCard extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 13, color: AppColors.muted, height: 1.35),
                   ),
+                  if (photoPath != null && File(photoPath!).existsSync()) ...[
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.file(File(photoPath!),
+                          height: 110,
+                          width: double.infinity,
+                          fit: BoxFit.cover),
+                    ),
+                  ],
                   const SizedBox(height: 7),
                   Text(
-                    '${context.t('Report')} #${report.id}'
-                    '${saved ? ' · ${context.t('Saved locally')}' : ''}',
+                    reportLabel(report.id) +
+                        (saved ? ' · ${context.t('Saved locally')}' : ''),
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -167,28 +224,61 @@ class _ReportCard extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: saved
-                  ? context.t('Delete saved report')
-                  : context.t('Save report'),
-              icon: Icon(
-                saved
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: saved ? AppColors.emerald : AppColors.muted,
-              ),
-              onPressed: () {
-                final bloc = context.read<MaintenanceBloc>();
-                if (saved) {
-                  bloc.add(DeleteSavedReportEvent(report.id));
-                } else {
-                  bloc.add(SaveReportEvent(report));
-                }
-              },
+            Column(
+              children: [
+                IconButton(
+                  tooltip: context.t('Attach photo'),
+                  icon: const Icon(Icons.add_a_photo_outlined,
+                      color: AppColors.muted),
+                  onPressed: () => _attachPhoto(context),
+                ),
+                IconButton(
+                  tooltip: saved
+                      ? context.t('Delete saved report')
+                      : context.t('Save report'),
+                  icon: Icon(
+                    saved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: saved ? AppColors.emerald : AppColors.muted,
+                  ),
+                  onPressed: () {
+                    final bloc = context.read<MaintenanceBloc>();
+                    if (saved) {
+                      bloc.add(DeleteSavedReportEvent(report.id));
+                    } else {
+                      bloc.add(SaveReportEvent(report));
+                    }
+                  },
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// image_picker: choose a photo from the gallery, copy it into
+  /// the app documents folder (path_provider) and store its path.
+  /// Cancelling or an error just shows a message, nothing breaks.
+  Future<void> _attachPhoto(BuildContext context) async {
+    final bloc = context.read<MaintenanceBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (picked == null) return; // user cancelled
+      final docs = await getApplicationDocumentsDirectory();
+      final folder = Directory(p.join(docs.path, 'report_photos'));
+      await folder.create(recursive: true);
+      final target =
+          p.join(folder.path, 'report_${report.id}${p.extension(picked.path)}');
+      await File(picked.path).copy(target);
+      bloc.add(AttachPhotoEvent(report.id, target));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(context.t('Could not attach the photo.')),
+      ));
+    }
   }
 }

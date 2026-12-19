@@ -8,7 +8,12 @@ import 'blocs/settings_cubit.dart';
 import 'data/api_service.dart';
 import 'data/mqtt_service.dart';
 import 'data/storage_service.dart';
+import 'features/alerts/alerts_page.dart';
 import 'features/login/login_page.dart';
+import 'features/login/verify_email_page.dart';
+import 'services/auth_service.dart';
+import 'features/maintenance/maintenance_reports_page.dart';
+import 'features/schedules/schedules_page.dart';
 import 'features/shell/app_shell.dart';
 import 'models/app_settings.dart';
 import 'theme.dart';
@@ -18,9 +23,10 @@ import 'theme.dart';
 /// drawer settings (mode / broker / API / refresh / density /
 /// motion) at runtime whenever [SettingsCubit] changes.
 class CampusIqApp extends StatefulWidget {
-  const CampusIqApp({super.key, required this.storage});
+  const CampusIqApp({super.key, required this.storage, this.authService});
 
   final StorageService storage;
+  final AuthService? authService;
 
   @override
   State<CampusIqApp> createState() => _CampusIqAppState();
@@ -42,6 +48,7 @@ class _CampusIqAppState extends State<CampusIqApp> {
       widget.storage,
       _api,
       modeProvider: () => _settingsCubit.state.mode,
+      authService: widget.authService,
     )..restoreSession();
     _buildingCubit = BuildingCubit(
       widget.storage,
@@ -102,6 +109,12 @@ class _CampusIqAppState extends State<CampusIqApp> {
                 GlobalCupertinoLocalizations.delegate,
               ],
               debugShowCheckedModeBanner: false,
+              // Named routes table, like the sections example.
+              routes: {
+                '/alerts': (_) => const AlertsPage(),
+                '/schedules': (_) => const SchedulesPage(),
+                '/maintenance': (_) => const MaintenanceReportsPage(),
+              },
               theme: buildAppTheme(compact: settings.compactDensity),
               builder: (context, child) {
                 // Reduce-motion setting: kill animations app-wide.
@@ -129,6 +142,7 @@ class _CampusIqAppState extends State<CampusIqApp> {
                         body: Center(child: CircularProgressIndicator()),
                       ),
                     AuthStatus.signedIn => const AppShell(),
+                    AuthStatus.needsVerification => const VerifyEmailPage(),
                     _ => const LoginPage(),
                   };
                 },

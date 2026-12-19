@@ -32,3 +32,15 @@ class DeleteSavedReportEvent extends MaintenanceEvent {
   @override
   List<Object?> get props => [id];
 }
+
+/// Attach a photo (picked with image_picker) to one report.
+/// Only the file path is stored, in SharedPreferences.
+class AttachPhotoEvent extends MaintenanceEvent {
+  const AttachPhotoEvent(this.id, this.path);
+
+  final int id;
+  final String path;
+
+  @override
+  List<Object?> get props => [id, path];
+}

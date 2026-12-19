@@ -119,8 +119,7 @@ void main() {
       await dir.delete(recursive: true);
     });
 
-    test('FetchReportsEvent emits loading then loaded and caches',
-        () async {
+    test('FetchReportsEvent emits loading then loaded and caches', () async {
       final bloc = MaintenanceBloc(
         apiService: FakeApiService(),
         database: db,
@@ -147,9 +146,9 @@ void main() {
         savedBox: box,
       );
       bloc.add(FetchReportsEvent());
-      final loaded = await bloc.stream
-          .firstWhere((s) => s is MaintenanceLoadedState)
-          as MaintenanceLoadedState;
+      final loaded =
+          await bloc.stream.firstWhere((s) => s is MaintenanceLoadedState)
+              as MaintenanceLoadedState;
       expect(loaded.fromCache, isTrue);
       expect(loaded.reports.single.id, 1);
       await bloc.close();
@@ -165,17 +164,16 @@ void main() {
       await bloc.stream.firstWhere((s) => s is MaintenanceLoadedState);
 
       bloc.add(const SaveReportEvent(sample));
-      final loaded = await bloc.stream
-          .firstWhere((s) =>
-              s is MaintenanceLoadedState && s.savedIds.contains(1))
+      final loaded = await bloc.stream.firstWhere(
+              (s) => s is MaintenanceLoadedState && s.savedIds.contains(1))
           as MaintenanceLoadedState;
       expect(loaded.savedIds, contains(1));
       expect(box.get(1)?.title, sample.title);
       expect(db.rows, contains(1));
 
       bloc.add(const DeleteSavedReportEvent(1));
-      await bloc.stream.firstWhere(
-          (s) => s is MaintenanceLoadedState && s.savedIds.isEmpty);
+      await bloc.stream
+          .firstWhere((s) => s is MaintenanceLoadedState && s.savedIds.isEmpty);
       expect(box.get(1), isNull);
       expect(db.rows, isNot(contains(1)));
       await bloc.close();

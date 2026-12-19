@@ -501,3 +501,26 @@ void showBuildingSheet(BuildContext context) {
     ),
   );
 }
+
+/// Live clock built with Stream.periodic + StreamBuilder
+/// (Streams topic from the sections): rebuilds every minute.
+class LiveClock extends StatelessWidget {
+  const LiveClock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DateTime>(
+      stream:
+          Stream.periodic(const Duration(minutes: 1), (_) => DateTime.now()),
+      initialData: DateTime.now(),
+      builder: (context, snapshot) {
+        final now = snapshot.data ?? DateTime.now();
+        final hh = now.hour.toString().padLeft(2, '0');
+        final mm = now.minute.toString().padLeft(2, '0');
+        return Text('$hh:$mm',
+            style:
+                const TextStyle(color: AppColors.sidebarMuted, fontSize: 12));
+      },
+    );
+  }
+}

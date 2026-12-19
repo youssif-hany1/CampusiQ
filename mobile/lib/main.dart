@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'data/storage_service.dart';
+import 'services/auth_service.dart';
 import 'services/notification_service.dart';
 
 Future<void> main() async {
@@ -15,5 +16,11 @@ Future<void> main() async {
   // see services/notification_service.dart).
   await NotificationService().init();
 
-  runApp(CampusIqApp(storage: storage));
+  // Real login (Firebase Auth). Without google-services.json
+  // this returns false and the app uses the demo login fallback
+  // instead of crashing. See docs/FIREBASE-SETUP-AR.md.
+  final authService = AuthService();
+  await authService.init();
+
+  runApp(CampusIqApp(storage: storage, authService: authService));
 }

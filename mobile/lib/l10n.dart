@@ -29,10 +29,16 @@ const Map<String, String> arabicStrings = {
   'Try again': 'حاول مرة أخرى',
   'Report': 'تقرير',
   'Saved locally': 'محفوظ محليًا',
+  'All reports': 'كل التقارير',
+  'Saved only': 'المحفوظة فقط',
+  'Attach photo': 'إرفاق صورة',
+  'Could not attach the photo.': 'تعذر إرفاق الصورة.',
   'Save report': 'حفظ التقرير',
   'Delete saved report': 'حذف التقرير المحفوظ',
-  'Offline: showing reports cached in SQLite.': 'غير متصل: عرض التقارير المحفوظة في SQLite.',
-  'Could not load reports. Check your connection and try again.': 'تعذر تحميل التقارير. تحقق من الاتصال وحاول مرة أخرى.',
+  'Offline: showing reports cached in SQLite.':
+      'غير متصل: عرض التقارير المحفوظة في SQLite.',
+  'Could not load reports. Check your connection and try again.':
+      'تعذر تحميل التقارير. تحقق من الاتصال وحاول مرة أخرى.',
   'Schedules': 'الجداول',
   'Settings': 'الإعدادات',
   'Menu': 'القائمة',
@@ -308,6 +314,27 @@ const Map<String, String> arabicStrings = {
       '• الوضع التجريبي يعرض بيانات محاكاة لكل القاعات الـ48 — بدون أجهزة أو خادم.\n\n• الوضع المباشر يربط قاعات النموذج الأربع (ESP32) عبر وسيط MQTT. أدخل رابط الوسيط وبياناته في إعدادات القائمة الجانبية؛ القاعات المباشرة تحمل شارة LIVE.\n\n• وضع API يتواصل مع خادم ASP.NET Core. اضبط رابطه في إعدادات القائمة الجانبية.\n\n• أوامر الأجهزة لا تظهر كمكتملة إلا بعد تأكيد الجهاز. إذا لم يستجب الجهاز، يوضح التطبيق ذلك بدل التظاهر.\n\n• تُحفظ الإعدادات على هذا الهاتف وتُطبق فورًا — بدون إعادة تشغيل.',
   'aboutBody':
       'نظام مبنى الكلية الذكي — مراقبة مباشرة للقاعات والحساسات والطاقة مع التحكم في الأجهزة لجامعة بنها.\n\nمشروع تخرج فريق Top 10.',
+  'Create Account': 'إنشاء حساب',
+  'Create your account.': 'أنشئ حسابك.',
+  'We will email you a verification link to activate your account.':
+      'هنبعت لك لينك تأكيد على الإيميل لتفعيل حسابك.',
+  'Full name': 'الاسم بالكامل',
+  'Your name': 'اسمك',
+  'Confirm password': 'تأكيد كلمة المرور',
+  'Continue with Google': 'المتابعة بحساب جوجل',
+  'New here? Create Account': 'جديد هنا؟ أنشئ حساب',
+  'Demo sign-in: Firebase is not set up yet.':
+      'دخول تجريبي: Firebase لسه ما اتظبطش.',
+  'Verify your email': 'أكد إيميلك',
+  'We sent a verification link to': 'بعتنا لينك تأكيد إلى',
+  'Open it, then come back here.': 'افتحه وبعدين ارجع هنا.',
+  'I verified my email': 'أكدت إيميلي',
+  'Resend verification email': 'إعادة إرسال إيميل التأكيد',
+  'Verification email sent again.': 'اتبعت إيميل التأكيد تاني.',
+  'Enter your email first, then tap Forgot Password.':
+      'اكتب إيميلك الأول وبعدين دوس نسيت كلمة المرور.',
+  'Password reset email sent. Check your inbox.':
+      'اتبعت إيميل استعادة كلمة المرور، شوف صندوق الوارد.',
 };
 
 const Map<String, String> frenchStrings = {
@@ -318,14 +345,20 @@ const Map<String, String> frenchStrings = {
   'Energy': 'Énergie',
   'Alerts': 'Alertes',
   'Maintenance Reports': 'Rapports de maintenance',
+  'All reports': 'Tous les rapports',
+  'Saved only': 'Enregistrés seulement',
+  'Attach photo': 'Joindre une photo',
+  'Could not attach the photo.': 'Impossible de joindre la photo.',
   'Refresh': 'Actualiser',
   'Try again': 'Réessayer',
   'Report': 'Rapport',
   'Saved locally': 'Enregistré localement',
   'Save report': 'Enregistrer le rapport',
   'Delete saved report': 'Supprimer le rapport',
-  'Offline: showing reports cached in SQLite.': 'Hors ligne : rapports en cache SQLite.',
-  'Could not load reports. Check your connection and try again.': 'Impossible de charger les rapports. Vérifiez la connexion.',
+  'Offline: showing reports cached in SQLite.':
+      'Hors ligne : rapports en cache SQLite.',
+  'Could not load reports. Check your connection and try again.':
+      'Impossible de charger les rapports. Vérifiez la connexion.',
   'Schedules': 'Horaires',
   'Settings': 'Paramètres',
   'Menu': 'Menu',
@@ -505,12 +538,38 @@ const Map<String, String> frenchStrings = {
       '• Le mode démo affiche des données simulées pour les 48 salles — aucun matériel ni serveur requis.\n\n• Le mode en direct connecte les 4 salles prototypes (ESP32) via un broker MQTT. Saisissez l’URL et les identifiants dans les paramètres du menu latéral ; les salles en direct portent un badge LIVE.\n\n• Le mode API communique avec le backend ASP.NET Core. Définissez son URL dans les paramètres.\n\n• Les commandes ne sont marquées terminées qu’après confirmation de l’appareil.\n\n• Les paramètres sont enregistrés sur ce téléphone et appliqués immédiatement.',
   'aboutBody':
       'Système de bâtiment universitaire intelligent — surveillance en direct des salles, capteurs et énergie avec contrôle des appareils pour l’Université de Benha.\n\nProjet de fin d’études de l’équipe Top 10.',
+  'Create Account': 'Créer un compte',
+  'Create your account.': 'Créez votre compte.',
+  'We will email you a verification link to activate your account.':
+      'Nous vous enverrons un lien de vérification par e-mail.',
+  'Full name': 'Nom complet',
+  'Your name': 'Votre nom',
+  'Confirm password': 'Confirmer le mot de passe',
+  'Continue with Google': 'Continuer avec Google',
+  'New here? Create Account': 'Nouveau ici ? Créer un compte',
+  'Demo sign-in: Firebase is not set up yet.':
+      'Connexion démo : Firebase non configuré.',
+  'Verify your email': 'Vérifiez votre e-mail',
+  'We sent a verification link to':
+      'Nous avons envoyé un lien de vérification à',
+  'Open it, then come back here.': 'Ouvrez-le puis revenez ici.',
+  'I verified my email': 'J’ai vérifié mon e-mail',
+  'Resend verification email': 'Renvoyer l’e-mail de vérification',
+  'Verification email sent again.': 'E-mail de vérification renvoyé.',
+  'Enter your email first, then tap Forgot Password.':
+      'Entrez d’abord votre e-mail.',
+  'Password reset email sent. Check your inbox.':
+      'E-mail de réinitialisation envoyé.',
 };
 
 const Map<String, String> germanStrings = {
   'Home': 'Start',
   'Rooms': 'Räume',
   'Sensors': 'Sensoren',
+  'All reports': 'Alle Berichte',
+  'Saved only': 'Nur gespeicherte',
+  'Attach photo': 'Foto anhängen',
+  'Could not attach the photo.': 'Foto konnte nicht angehängt werden.',
   'Devices': 'Geräte',
   'Energy': 'Energie',
   'Alerts': 'Warnungen',
@@ -521,8 +580,10 @@ const Map<String, String> germanStrings = {
   'Saved locally': 'Lokal gespeichert',
   'Save report': 'Bericht speichern',
   'Delete saved report': 'Gespeicherten Bericht löschen',
-  'Offline: showing reports cached in SQLite.': 'Offline: Berichte aus dem SQLite-Cache.',
-  'Could not load reports. Check your connection and try again.': 'Berichte konnten nicht geladen werden. Verbindung prüfen.',
+  'Offline: showing reports cached in SQLite.':
+      'Offline: Berichte aus dem SQLite-Cache.',
+  'Could not load reports. Check your connection and try again.':
+      'Berichte konnten nicht geladen werden. Verbindung prüfen.',
   'Schedules': 'Zeitpläne',
   'Settings': 'Einstellungen',
   'Menu': 'Menü',
@@ -701,6 +762,28 @@ const Map<String, String> germanStrings = {
       '• Der Demo-Modus zeigt simulierte Daten für alle 48 Räume — keine Hardware oder Backend nötig.\n\n• Der Live-Modus verbindet die 4 Prototypräume (ESP32) über einen MQTT-Broker. Geben Sie URL und Zugangsdaten in den Einstellungen ein; Live-Räume erhalten ein LIVE-Abzeichen.\n\n• Der API-Modus spricht mit dem ASP.NET-Core-Backend.\n\n• Gerätebefehle gelten erst nach Bestätigung des Geräts als erledigt.\n\n• Einstellungen werden auf diesem Telefon gespeichert und sofort angewendet.',
   'aboutBody':
       'Intelligentes Hochschulgebäudesystem — Live-Überwachung von Räumen, Sensoren und Energie mit Gerätesteuerung für die Universität Benha.\n\nAbschlussprojekt von Team Top 10.',
+  'Create Account': 'Konto erstellen',
+  'Create your account.': 'Erstellen Sie Ihr Konto.',
+  'We will email you a verification link to activate your account.':
+      'Wir senden Ihnen einen Bestätigungslink per E-Mail.',
+  'Full name': 'Vollständiger Name',
+  'Your name': 'Ihr Name',
+  'Confirm password': 'Passwort bestätigen',
+  'Continue with Google': 'Mit Google fortfahren',
+  'New here? Create Account': 'Neu hier? Konto erstellen',
+  'Demo sign-in: Firebase is not set up yet.':
+      'Demo-Anmeldung: Firebase noch nicht eingerichtet.',
+  'Verify your email': 'E-Mail bestätigen',
+  'We sent a verification link to':
+      'Wir haben einen Bestätigungslink gesendet an',
+  'Open it, then come back here.': 'Öffnen Sie ihn und kommen Sie zurück.',
+  'I verified my email': 'E-Mail bestätigt',
+  'Resend verification email': 'Bestätigungs-E-Mail erneut senden',
+  'Verification email sent again.': 'Bestätigungs-E-Mail erneut gesendet.',
+  'Enter your email first, then tap Forgot Password.':
+      'Geben Sie zuerst Ihre E-Mail ein.',
+  'Password reset email sent. Check your inbox.':
+      'E-Mail zum Zurücksetzen gesendet.',
 };
 
 const Map<String, String> spanishStrings = {
@@ -717,8 +800,10 @@ const Map<String, String> spanishStrings = {
   'Saved locally': 'Guardado localmente',
   'Save report': 'Guardar informe',
   'Delete saved report': 'Eliminar informe guardado',
-  'Offline: showing reports cached in SQLite.': 'Sin conexión: informes en caché SQLite.',
-  'Could not load reports. Check your connection and try again.': 'No se pudieron cargar los informes. Revisa la conexión.',
+  'Offline: showing reports cached in SQLite.':
+      'Sin conexión: informes en caché SQLite.',
+  'Could not load reports. Check your connection and try again.':
+      'No se pudieron cargar los informes. Revisa la conexión.',
   'Schedules': 'Horarios',
   'Settings': 'Ajustes',
   'Menu': 'Menú',
@@ -898,6 +983,27 @@ const Map<String, String> spanishStrings = {
       '• El modo demo muestra datos simulados de las 48 salas — sin hardware ni servidor.\n\n• El modo en vivo conecta las 4 salas prototipo (ESP32) mediante un broker MQTT. Introduce la URL y credenciales en ajustes; las salas en vivo llevan insignia LIVE.\n\n• El modo API se comunica con el backend ASP.NET Core.\n\n• Los comandos solo se marcan completados tras la confirmación del dispositivo.\n\n• Los ajustes se guardan en este teléfono y se aplican de inmediato.',
   'aboutBody':
       'Sistema inteligente de edificio universitario — monitoreo en vivo de salas, sensores y energía con control de dispositivos para la Universidad de Benha.\n\nProyecto de graduación del equipo Top 10.',
+  'Create Account': 'Crear cuenta',
+  'Create your account.': 'Crea tu cuenta.',
+  'We will email you a verification link to activate your account.':
+      'Te enviaremos un enlace de verificación por correo.',
+  'Full name': 'Nombre completo',
+  'Your name': 'Tu nombre',
+  'Confirm password': 'Confirmar contraseña',
+  'Continue with Google': 'Continuar con Google',
+  'New here? Create Account': '¿Nuevo aquí? Crear cuenta',
+  'Demo sign-in: Firebase is not set up yet.':
+      'Inicio demo: Firebase aún no configurado.',
+  'Verify your email': 'Verifica tu correo',
+  'We sent a verification link to': 'Enviamos un enlace de verificación a',
+  'Open it, then come back here.': 'Ábrelo y vuelve aquí.',
+  'I verified my email': 'Ya verifiqué mi correo',
+  'Resend verification email': 'Reenviar correo de verificación',
+  'Verification email sent again.': 'Correo de verificación reenviado.',
+  'Enter your email first, then tap Forgot Password.':
+      'Escribe primero tu correo.',
+  'Password reset email sent. Check your inbox.':
+      'Correo de restablecimiento enviado.',
 };
 
 const Map<String, String> turkishStrings = {
@@ -914,8 +1020,10 @@ const Map<String, String> turkishStrings = {
   'Saved locally': 'Yerel olarak kaydedildi',
   'Save report': 'Raporu kaydet',
   'Delete saved report': 'Kaydedilen raporu sil',
-  'Offline: showing reports cached in SQLite.': 'Çevrimdışı: SQLite önbelleğindeki raporlar.',
-  'Could not load reports. Check your connection and try again.': 'Raporlar yüklenemedi. Bağlantıyı kontrol edin.',
+  'Offline: showing reports cached in SQLite.':
+      'Çevrimdışı: SQLite önbelleğindeki raporlar.',
+  'Could not load reports. Check your connection and try again.':
+      'Raporlar yüklenemedi. Bağlantıyı kontrol edin.',
   'Schedules': 'Programlar',
   'Settings': 'Ayarlar',
   'Menu': 'Menü',
@@ -1093,4 +1201,25 @@ const Map<String, String> turkishStrings = {
       '• Demo modu 48 odanın tamamı için simüle veri gösterir — donanım veya sunucu gerekmez.\n\n• Canlı mod 4 prototip odayı (ESP32) MQTT broker üzerinden bağlar. URL ve bilgileri yan menü ayarlarına girin; canlı odalar LIVE rozeti alır.\n\n• API modu ASP.NET Core arka ucuyla konuşur.\n\n• Cihaz komutları ancak cihaz onayladıktan sonra tamamlanmış gösterilir.\n\n• Ayarlar bu telefonda saklanır ve hemen uygulanır.',
   'aboutBody':
       'Akıllı Üniversite Bina Sistemi — Benha Üniversitesi için cihaz kontrolüyle canlı oda, sensör ve enerji izleme.\n\nTop 10 ekibinin mezuniyet projesi.',
+  'Create Account': 'Hesap oluştur',
+  'Create your account.': 'Hesabınızı oluşturun.',
+  'We will email you a verification link to activate your account.':
+      'Hesabınızı etkinleştirmek için e-postayla doğrulama bağlantısı göndereceğiz.',
+  'Full name': 'Ad soyad',
+  'Your name': 'Adınız',
+  'Confirm password': 'Şifreyi onaylayın',
+  'Continue with Google': 'Google ile devam et',
+  'New here? Create Account': 'Yeni misiniz? Hesap oluştur',
+  'Demo sign-in: Firebase is not set up yet.':
+      'Demo giriş: Firebase henüz kurulmadı.',
+  'Verify your email': 'E-postanızı doğrulayın',
+  'We sent a verification link to': 'Doğrulama bağlantısı gönderdik:',
+  'Open it, then come back here.': 'Açın ve buraya geri dönün.',
+  'I verified my email': 'E-postamı doğruladım',
+  'Resend verification email': 'Doğrulama e-postasını tekrar gönder',
+  'Verification email sent again.': 'Doğrulama e-postası tekrar gönderildi.',
+  'Enter your email first, then tap Forgot Password.':
+      'Önce e-postanızı yazın.',
+  'Password reset email sent. Check your inbox.':
+      'Şifre sıfırlama e-postası gönderildi.',
 };

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/auth_cubit.dart';
 import '../../config.dart';
+import 'create_account_page.dart';
 import '../../data/storage_service.dart';
 import '../../theme.dart';
 
@@ -142,14 +143,28 @@ class _LoginPageState extends State<LoginPage> {
                               style: TextStyle(fontSize: 13.5)),
                           const Spacer(),
                           TextButton(
-                            onPressed: () =>
-                                ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                    'Contact campus IT to reset your password.'),
+                            onPressed: () async {
+                              final cubit = context.read<AuthCubit>();
+                              final messenger = ScaffoldMessenger.of(context);
+                              if (Validators.email(_email.text) != null) {
+                                messenger.showSnackBar(SnackBar(
+                                  content: Text(context.t(
+                                      'Enter your email first, then tap Forgot Password.')),
+                                  behavior: SnackBarBehavior.floating,
+                                ));
+                                return;
+                              }
+                              final sent =
+                                  await cubit.sendPasswordReset(_email.text);
+                              messenger.showSnackBar(SnackBar(
+                                content: Text(sent
+                                    ? context.t(
+                                        'Password reset email sent. Check your inbox.')
+                                    : context.t(
+                                        'Contact campus IT to reset your password.')),
                                 behavior: SnackBarBehavior.floating,
-                              ),
-                            ),
+                              ));
+                            },
                             child: Text(context.t('Forgot Password?'),
                                 style: TextStyle(color: AppColors.emerald)),
                           ),
@@ -180,6 +195,49 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                           );
                         },
+                      ),
+                      const SizedBox(height: 14),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            context.read<AuthCubit>().loginWithGoogle(),
+                        icon: const Icon(Icons.g_mobiledata_rounded, size: 26),
+                        label: Text(context.t('Continue with Google')),
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => BlocProvider<AuthCubit>.value(
+                                value: context.read<AuthCubit>(),
+                                child: const CreateAccountPage(),
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            context.t('New here? Create Account'),
+                            style: const TextStyle(
+                                color: AppColors.emerald,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                      BlocBuilder<AuthCubit, AuthState>(
+                        buildWhen: (a, b) =>
+                            a.firebaseAvailable != b.firebaseAvailable,
+                        builder: (context, state) => state.firebaseAvailable
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Center(
+                                  child: Text(
+                                    context.t(
+                                        'Demo sign-in: Firebase is not set up yet.'),
+                                    style: const TextStyle(
+                                        color: AppColors.muted, fontSize: 12),
+                                  ),
+                                ),
+                              ),
                       ),
                       const SizedBox(height: 18),
                       Container(
@@ -263,15 +321,13 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald,
-                      borderRadius: BorderRadius.circular(13),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: Image.asset(
+                      'assets/images/campusiq_logo.png',
+                      width: 46,
+                      height: 46,
                     ),
-                    child: const Icon(Icons.apartment_rounded,
-                        color: Colors.white, size: 27),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -279,6 +335,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       Text('CampusIQ',
                           style: TextStyle(
+                              fontFamily: 'CampusIQ',
                               color: Colors.white,
                               fontSize: 24,
                               fontWeight: FontWeight.w700)),

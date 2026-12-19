@@ -8,10 +8,8 @@ import '../../blocs/settings_cubit.dart';
 import '../../config.dart';
 import '../../models/app_settings.dart';
 import '../../theme.dart';
+import '../../widgets/user_avatar.dart';
 import '../../widgets/common.dart';
-import '../alerts/alerts_page.dart';
-import '../maintenance/maintenance_reports_page.dart';
-import '../schedules/schedules_page.dart';
 
 /// Emerald side drawer, matched to the web sidebar. Opened by the
 /// hamburger button in [CampusHeader]; slides in with the Material
@@ -71,10 +69,11 @@ class _AppDrawerState extends State<AppDrawer> {
     widget.onNavigate(index);
   }
 
-  void _pushPage(Widget page) {
+  // Named routes: the routes table lives in app.dart.
+  void _pushNamed(String route) {
     final navigator = Navigator.of(context);
     _close();
-    navigator.push(MaterialPageRoute(builder: (_) => page));
+    navigator.pushNamed(route);
   }
 
   void _snack(String message) {
@@ -112,7 +111,8 @@ class _AppDrawerState extends State<AppDrawer> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
             children: [
-              _header(user.name, user.role, connection, settings.mode),
+              _header(user.name, user.role, connection, settings.mode,
+                  user.photoUrl),
               const SizedBox(height: 20),
               _sectionLabel('Navigate'),
               _navTile(0, Icons.grid_view_rounded, 'Home'),
@@ -138,17 +138,17 @@ class _AppDrawerState extends State<AppDrawer> {
                 Icons.notifications_none_rounded,
                 'Alerts',
                 badge: unread,
-                onTap: () => _pushPage(const AlertsPage()),
+                onTap: () => _pushNamed('/alerts'),
               ),
               _entryTile(
                 Icons.schedule_rounded,
                 'Schedules',
-                onTap: () => _pushPage(const SchedulesPage()),
+                onTap: () => _pushNamed('/schedules'),
               ),
               _entryTile(
                 Icons.build_rounded,
                 'Maintenance Reports',
-                onTap: () => _pushPage(const MaintenanceReportsPage()),
+                onTap: () => _pushNamed('/maintenance'),
               ),
               _entryTile(
                 Icons.help_outline_rounded,
@@ -186,21 +186,21 @@ class _AppDrawerState extends State<AppDrawer> {
   // ------------------------------------------------------------
   // Header: branding, user, live connection/mode status
   // ------------------------------------------------------------
-  Widget _header(String name, String role, String connection, DataMode mode) {
+  Widget _header(String name, String role, String connection, DataMode mode,
+      String? photoUrl) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: AppColors.emerald,
-                borderRadius: BorderRadius.circular(12),
+            // App logo from assets (declared in pubspec.yaml).
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'assets/images/campusiq_logo.png',
+                width: 42,
+                height: 42,
               ),
-              child: const Icon(Icons.apartment_rounded,
-                  color: Colors.white, size: 24),
             ),
             const SizedBox(width: 11),
             const Expanded(
@@ -209,6 +209,8 @@ class _AppDrawerState extends State<AppDrawer> {
                 children: [
                   Text('CampusIQ',
                       style: TextStyle(
+                          // Custom font from assets/fonts.
+                          fontFamily: 'CampusIQ',
                           color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.w700)),
@@ -217,6 +219,7 @@ class _AppDrawerState extends State<AppDrawer> {
                     style:
                         TextStyle(color: AppColors.sidebarMuted, fontSize: 12),
                   ),
+                  const LiveClock(),
                 ],
               ),
             ),
@@ -230,13 +233,7 @@ class _AppDrawerState extends State<AppDrawer> {
         const SizedBox(height: 18),
         Row(
           children: [
-            const CircleAvatar(
-              radius: 22,
-              backgroundColor: AppColors.emerald,
-              child: Text('AD',
-                  style: TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w700)),
-            ),
+            UserAvatar(photoUrl: photoUrl, name: name, radius: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

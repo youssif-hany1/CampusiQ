@@ -6,7 +6,7 @@ part 'maintenance_report.g.dart';
 /// posts API (same example as the Flutter sections), and the same
 /// model is saved locally in SQLite and in Hive.
 @HiveType(typeId: 1)
-class MaintenanceReport {
+class MaintenanceReport implements Comparable<MaintenanceReport> {
   @HiveField(0)
   final int id;
 
@@ -46,6 +46,10 @@ class MaintenanceReport {
     };
   }
 
+  // implements Comparable: reports can be sorted by id.
+  @override
+  int compareTo(MaintenanceReport other) => id.compareTo(other.id);
+
   // Convert a Map (from SQLite) to a MaintenanceReport object.
   factory MaintenanceReport.fromMap(Map<String, dynamic> map) {
     return MaintenanceReport(
@@ -55,4 +59,9 @@ class MaintenanceReport {
       body: map['body'] as String,
     );
   }
+}
+
+/// Small mixin (sections topic): shared label formatting.
+mixin ReportLabel {
+  String reportLabel(int id) => 'Report #$id';
 }

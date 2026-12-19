@@ -6,9 +6,10 @@ import '../../blocs/auth_cubit.dart';
 import '../../blocs/building_cubit.dart';
 import '../../blocs/settings_cubit.dart';
 import '../../config.dart';
+import '../../data/preferences_service.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-import '../alerts/alerts_page.dart';
+import '../../widgets/user_avatar.dart';
 import '../devices/devices_page.dart';
 import '../energy/energy_page.dart';
 import '../home/home_page.dart';
@@ -32,6 +33,20 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   final _pageController = PageController();
+  final _preferences = PreferencesService();
+
+  @override
+  void initState() {
+    super.initState();
+    // SharedPreferences: reopen on the last tab the user opened.
+    _preferences.readLastTab().then((tab) {
+      if (!mounted || tab == _index || tab < 0 || tab > 4) return;
+      setState(() => _index = tab);
+      if (_pageController.hasClients) _pageController.jumpToPage(tab);
+    });
+  }
+
+  void _rememberTab(int tab) => _preferences.saveLastTab(tab);
 
   @override
   void dispose() {
@@ -109,9 +124,8 @@ class _AppShellState extends State<AppShell> {
     };
   }
 
-  void _openAlerts() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const AlertsPage()),
-      );
+  // Named route (registered in MaterialApp.routes in app.dart).
+  void _openAlerts() => Navigator.of(context).pushNamed('/alerts');
 
   void _openProfile() {
     final user = context.read<AuthCubit>().state;
@@ -129,12 +143,12 @@ class _AppShellState extends State<AppShell> {
           children: [
             Row(
               children: [
-                const CircleAvatar(
+                UserAvatar(
+                  photoUrl: user.photoUrl,
+                  name: user.name,
                   radius: 27,
                   backgroundColor: AppColors.navy,
-                  child: Text('AD',
-                      style: TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.w700)),
+                  fontSize: 16,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -230,14 +244,14 @@ class _AppShellState extends State<AppShell> {
                 child: InkWell(
                   onTap: _openProfile,
                   borderRadius: BorderRadius.circular(999),
-                  child: const CircleAvatar(
-                    radius: 19,
-                    backgroundColor: AppColors.emerald,
-                    child: Text('AD',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700)),
+                  child: BlocBuilder<AuthCubit, AuthState>(
+                    buildWhen: (a, b) =>
+                        a.photoUrl != b.photoUrl || a.name != b.name,
+                    builder: (context, user) => UserAvatar(
+                      photoUrl: user.photoUrl,
+                      name: user.name,
+                      radius: 19,
+                    ),
                   ),
                 ),
               ),
@@ -251,7 +265,10 @@ class _AppShellState extends State<AppShell> {
             Expanded(
               child: PageView(
                 controller: _pageController,
-                onPageChanged: (i) => setState(() => _index = i),
+                onPageChanged: (i) {
+                  setState(() => _index = i);
+                  _rememberTab(i);
+                },
                 children: [
                   for (final page in pages) _KeepAlivePage(child: page),
                 ],
